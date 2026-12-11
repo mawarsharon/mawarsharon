@@ -56,10 +56,16 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 .nav a{padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
 .nav a:hover{background:var(--roseBg)}
+.share{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:var(--rose);color:#fff;font:800 17px 'Plus Jakarta Sans',Arial,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(146,0,19,.25)}
+.share:active{transform:scale(.96)}
+.nav+.share{margin-left:8px}
+@media(max-width:760px){.top .wrap{flex-wrap:nowrap;gap:10px}.logo{gap:8px!important;min-width:0}.brand .bn{font-size:15px;letter-spacing:2px}.brand .since{font-size:12.5px;letter-spacing:.3px;white-space:nowrap}.brand .bn{white-space:nowrap}.sj{display:none}.share{margin-left:auto!important;padding:0 14px;font-size:16px;flex:none;min-height:46px}}
+@media(max-width:375px){.brand .bn{font-size:14px;letter-spacing:1px}}
 </style>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#awal"><img src="logo-m.jpg" alt="" width="44" height="46" style="border-radius:8px"><span class="brand"><span class="bn">MAWAR SHARON</span><span class="since">Toko Bunga Lamongan · Sejak 2013</span></span></a>
+  <a class="logo" href="#awal"><img src="logo-m.jpg" alt="" width="44" height="46" style="border-radius:8px"><span class="brand"><span class="bn">MAWAR SHARON</span><span class="since">Toko Bunga Lamongan<span class="sj"> · Sejak 2013</span></span></span></a>
   <nav class="nav"><a href="#ucapan">Pilih ucapan</a><a href="#barang">Grosir bahan</a><a href="#cara-pesan">Cara pesan</a></nav>
+  <button type="button" class="share" id="shareBtn" aria-label="Bagikan web ini"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Bagikan</button>
 </div></header>
 
 <style>
@@ -594,5 +600,13 @@ function go(k){const prev=els[n];n=(k+list.length)%list.length;prev.className='o
 place();label(list[0]);auto();
 box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();box.click()}});
 })();</script>
+<script>
+document.getElementById('shareBtn').addEventListener('click',async()=>{
+  const url='https://mawarsharon.github.io/mawarsharon/';
+  const text='Mawar Sharon · Toko Bunga Lamongan sejak 2013.\nPapan bunga ucapan mulai Rp 400 rb, diantar ke Lamongan dan sekitarnya.\nLihat contoh dan harga di sini:';
+  if(navigator.share){try{await navigator.share({title:'Mawar Sharon · Toko Bunga Lamongan',text,url});return}catch(e){if(e.name==='AbortError')return}}
+  location.href='https://wa.me/?text='+encodeURIComponent(text+'\n'+url);
+});
+</script>
 </body>
 </html>

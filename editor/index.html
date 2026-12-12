@@ -88,6 +88,7 @@ dialog::backdrop{background:rgba(30,26,27,.55)}
   <span class="pill" id="status" hidden></span>
   <span class="sp"></span>
   <a class="btn line sm" href="../" target="_blank" rel="noopener">Buka web</a>
+  <button class="btn line sm" id="kodeBtn" hidden>Kode akses</button>
   <button class="btn gray sm" id="logout" hidden>Keluar</button>
 </header>
 <main id="app"><p class="loading">Memuat…</p></main>
@@ -114,12 +115,15 @@ async function gh(path,opt={}){
 const b64ToText=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 
 /* ---------- MASUK ---------- */
-function showLogin(msg){
- $('#logout').hidden=true;$('#status').hidden=true;$('#bar').classList.remove('on');
- $('#app').innerHTML=`<div class="login"><h2>Masuk ke editor</h2>
- ${msg?`<p style="color:#B3261E;font-weight:700;margin:0">${esc(msg)}</p>`:''}
- <p style="margin:0">Editor ini memerlukan <b>kunci akses</b> dari akun GitHub <b>mawarsharon</b>. Kunci cukup dibuat <b>sekali</b>, lalu disimpan di HP/laptop ini saja.</p>
- <label>Kunci akses GitHub<input type="password" id="tok" placeholder="github_pat_…" autocomplete="off"></label>
+const KFILE='editor/kunci.json',ITER=600000;
+const u8=b=>new Uint8Array(b),toB=a=>btoa(String.fromCharCode(...a)),fromB=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function kdf(kode,salt,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(kode),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function bacaKunci(){
+ for(const u of[`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BR}/${KFILE}?t=${Date.now()}`,`kunci.json?t=${Date.now()}`]){
+  try{const r=await fetch(u,{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.data)return j}}catch(e){}}
+ return null}
+const formPat=()=>`<label>Kunci akses GitHub<input type="password" id="tok" placeholder="github_pat_…" autocomplete="off"></label>
  <button class="btn" id="masuk">Masuk</button>
  <details><summary style="cursor:pointer;font-weight:800;color:var(--rose)">Cara membuat kunci akses (sekali saja)</summary>
  <ol>
@@ -129,14 +133,57 @@ function showLogin(msg){
   <li><b>Permissions → Repository permissions → Contents</b>: ubah jadi <b>Read and write</b>.</li>
   <li>Klik <b>Generate token</b>, salin kodenya (diawali <code>github_pat_</code>), tempel di kotak di atas.</li>
  </ol>
- <p style="color:var(--soft);font-size:15px">Jaga kunci ini seperti password: jangan dikirim ke orang lain. Kalau HP hilang, hapus kuncinya di halaman yang sama.</p></details>
- </div>`;
- $('#masuk').onclick=async()=>{const v=$('#tok').value.trim();if(!v){toast('Tempel kunci aksesnya dulu',1);return}
-  TOKEN=v;$('#masuk').disabled=true;$('#masuk').textContent='Memeriksa…';
-  try{const r=await gh(`/repos/${OWNER}/${REPO}`);if(!r.permissions||!r.permissions.push)throw new Error('Kunci ini belum boleh mengubah web. Pastikan Contents = Read and write.');
-   localStorage.setItem('ms_token',TOKEN);start()}
-  catch(e){TOKEN='';showLogin(e.message==='KUNCI'?'Kunci salah atau sudah kedaluwarsa.':e.message)}};
+ <p style="color:var(--soft);font-size:15px">Setelah masuk, Anda akan diminta membuat <b>kode akses</b> sendiri. Berikutnya cukup ketik kode itu di HP/laptop mana pun.</p></details>`;
+async function showLogin(msg,pakaiPat){
+ $('#logout').hidden=true;$('#kodeBtn').hidden=true;$('#status').hidden=true;$('#bar').classList.remove('on');
+ $('#app').innerHTML='<p class="loading">Memuat…</p>';
+ const K=pakaiPat?null:await bacaKunci();
+ const err=msg?`<p style="color:#B3261E;font-weight:700;margin:0">${esc(msg)}</p>`:'';
+ if(K){
+  $('#app').innerHTML=`<div class="login"><h2>Masuk ke editor</h2>${err}
+  <label>Kode akses<input type="password" id="kode" placeholder="Ketik kode akses" autocomplete="current-password"></label>
+  <button class="btn" id="masuk">Masuk</button>
+  <a href="#" id="kePat" style="color:var(--soft);font-size:15px">Lupa kode? Masuk dengan kunci GitHub</a></div>`;
+  $('#kode').focus();$('#kode').onkeydown=e=>{if(e.key==='Enter')$('#masuk').click()};
+  $('#kePat').onclick=e=>{e.preventDefault();showLogin('',true)};
+  $('#masuk').onclick=async()=>{const v=$('#kode').value;if(!v){toast('Ketik kode aksesnya dulu',1);return}
+   $('#masuk').disabled=true;$('#masuk').textContent='Membuka…';
+   let tok='';try{const key=await kdf(v,fromB(K.salt),K.iter||ITER);
+    tok=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB(K.iv)},key,fromB(K.data)))}
+   catch(e){return showLogin('Kode akses salah.')}
+   await cobaMasuk(tok,false)};
+  return}
+ $('#app').innerHTML=`<div class="login"><h2>Masuk ke editor</h2>${err}
+ <p style="margin:0">Masuk pertama kali memakai <b>kunci akses</b> dari akun GitHub <b>mawarsharon</b>. Setelah itu Anda bisa membuat <b>kode akses</b> yang lebih mudah.</p>${formPat()}</div>`;
+ $('#masuk').onclick=()=>{const v=$('#tok').value.trim();if(!v){toast('Tempel kunci aksesnya dulu',1);return}
+  $('#masuk').disabled=true;$('#masuk').textContent='Memeriksa…';cobaMasuk(v,true)};
 }
+async function cobaMasuk(tok,tawarkanKode){
+ TOKEN=tok;
+ try{const r=await gh(`/repos/${OWNER}/${REPO}`);if(!r.permissions||!r.permissions.push)throw new Error('Kunci ini belum boleh mengubah web. Pastikan Contents = Read and write.');
+  localStorage.setItem('ms_token',TOKEN);await start();if(tawarkanKode)aturKode(true)}
+ catch(e){TOKEN='';showLogin(e.message==='KUNCI'?'Kunci GitHub di balik kode ini sudah tidak berlaku. Masuk dengan kunci GitHub baru, lalu buat kode akses lagi.':e.message,tawarkanKode)}}
+function aturKode(baru){
+ $('#dlgBody').innerHTML=`<h2>${baru?'Buat kode akses':'Ganti kode akses'}</h2>
+ <p style="margin:0">Dengan kode ini, editor bisa dibuka di HP/laptop mana pun tanpa kunci GitHub. Pakai <b>minimal 10 huruf/angka</b>, misalnya gabungan kata yang mudah diingat: <code>mawar-merah-2013</code>.</p>
+ <label>Kode akses<input type="password" id="k1" autocomplete="new-password"></label>
+ <label>Ulangi kode akses<input type="password" id="k2" autocomplete="new-password"></label>
+ <p style="color:var(--soft);font-size:15px;margin:0">Jangan memakai kode yang mudah ditebak (tanggal lahir, 12345678). Siapa pun yang tahu kode ini bisa mengubah web.</p>
+ <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn gray" id="kBatal">${baru?'Nanti saja':'Batal'}</button><button class="btn" id="kSimpan">Simpan kode</button></div>`;
+ $('#kBatal').onclick=()=>$('#dlg').close();
+ $('#kSimpan').onclick=async()=>{const a=$('#k1').value,b=$('#k2').value;
+  if(a.length<10){toast('Kode akses minimal 10 huruf/angka',1);return}
+  if(/^\d+$/.test(a)){toast('Jangan hanya angka. Campur dengan huruf.',1);return}
+  if(a!==b){toast('Kedua kode tidak sama',1);return}
+  const btn=$('#kSimpan');btn.disabled=true;btn.textContent='Menyimpan…';
+  try{const salt=crypto.getRandomValues(u8(16)),iv=crypto.getRandomValues(u8(12));
+   const ct=u8(await crypto.subtle.encrypt({name:'AES-GCM',iv},await kdf(a,salt,ITER),new TextEncoder().encode(TOKEN)));
+   const isi=JSON.stringify({v:1,iter:ITER,salt:toB(salt),iv:toB(iv),data:toB(ct)},null,1)+'\n';
+   let sha;try{sha=(await gh(`/repos/${OWNER}/${REPO}/contents/${KFILE}?ref=${BR}`)).sha}catch(e){if(e.message==='KUNCI')throw e}
+   await gh(`/repos/${OWNER}/${REPO}/contents/${KFILE}`,{method:'PUT',body:JSON.stringify({message:'Kode akses editor diperbarui',content:textB64(isi),branch:BR,...(sha?{sha}:{})})});
+   $('#dlg').close();toast('Kode akses tersimpan. Berikutnya cukup ketik kode ini untuk masuk.')}
+  catch(e){btn.disabled=false;btn.textContent='Simpan kode';toast('Gagal menyimpan kode: '+e.message,1)}};
+ $('#dlg').showModal();setTimeout(()=>$('#k1').focus(),50)}
 $('#logout').onclick=()=>{if(dirty()&&!confirm('Perubahan yang belum ditayangkan akan hilang. Tetap keluar?'))return;localStorage.removeItem('ms_token');localStorage.removeItem('ms_draft');TOKEN='';showLogin()};
 
 /* ---------- MUAT DATA ---------- */
@@ -152,7 +199,7 @@ async function fetchRemote(){
 function parse(html){return JSON.parse(html.split(A)[1].split(B)[0])}
 function usedItems(html){return[...new Set([...html.split(B)[1].matchAll(/\['([a-z]{3}-\d+)',\s*\d+\]/g)].map(m=>m[1]))]}
 async function start(){
- $('#app').innerHTML='<p class="loading">Memuat data web…</p>';$('#logout').hidden=false;
+ $('#app').innerHTML='<p class="loading">Memuat data web…</p>';$('#logout').hidden=false;$('#kodeBtn').hidden=false;
  try{const r=await fetchRemote();loadedSha=r.sha;FILES=r.files;ORIG=JSON.stringify(parse(r.html));USED=usedItems(r.html);
   const dr=JSON.parse(localStorage.getItem('ms_draft')||'null');
   if(dr&&dr.base===ORIG&&dr.data&&JSON.stringify(dr.data)!==ORIG&&!Object.keys(dr.newf||{}).length&&confirm('Ada perubahan yang belum ditayangkan dari sebelumnya. Lanjutkan perubahan itu?'))D=dr.data;
@@ -342,6 +389,7 @@ $('#tayang').onclick=async()=>{const b=$('#tayang');let data;
  }catch(e){toast(e.message==='KUNCI'?'Kunci akses tidak berlaku lagi. Klik Keluar lalu masuk dengan kunci baru.':'Gagal menayangkan: '+e.message,1)}
  finally{b.disabled=false;b.textContent='Simpan & tayangkan'}};
 
+$('#kodeBtn').onclick=()=>aturKode(false);
 if(TOKEN)start();else showLogin();
 </script>
 </body></html>

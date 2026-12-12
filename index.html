@@ -271,22 +271,32 @@ tfoot td{font-weight:800;font-size:18px;border:0}
 <script>
 {
 const COL={A:'#C9961A',B:'#8B5A2B',C:'#C0392B',D:'#C2255C',E:'#2E7D50',F:'#5B5BB8'};
-const items=[
- {k:'mbp-01',cat:'Papan',name:'Papan ucapan putih 40×60',unit:'pcs',p:35000,g:30000,ic:['board','#F4F1EE']},
- {k:'mbp-02',cat:'Papan',name:'Standing easel kayu',unit:'pcs',p:45000,g:40000,ic:['easel','#E8D5BE']},
- {k:'mbp-03',cat:'Papan',name:'Rangka papan bunga 2 m',unit:'pcs',p:150000,g:135000,ic:['frame','#EFE3D6']},
- {k:'bng-01',cat:'Bunga',name:'Mawar merah artificial',unit:'tangkai',p:6000,g:5000,ic:['rose','#C0392B']},
- {k:'bng-02',cat:'Bunga',name:'Mawar putih artificial',unit:'tangkai',p:6000,g:5000,ic:['rose','#F2EDE4']},
- {k:'bng-03',cat:'Bunga',name:'Lily pink artificial',unit:'tangkai',p:9000,g:8000,ic:['lily','#E05A8A']},
- {k:'bng-04',cat:'Bunga',name:'Hydrangea biru artificial',unit:'tangkai',p:12000,g:10500,ic:['hydra','#8FB8DE']},
- {k:'bng-05',cat:'Bunga',name:'Daun hijau artificial',unit:'ikat',p:8000,g:7000,ic:['leaf','#2E7D50']},
- {k:'dek-01',cat:'Dekorasi',name:'Huruf akrilik emas',unit:'huruf',p:7500,g:6500,ic:['letter','#C9961A']},
- {k:'dek-02',cat:'Dekorasi',name:'Lampu LED fairy 5 m',unit:'roll',p:25000,g:22000,ic:['led','#F4C542']},
- {k:'dek-03',cat:'Dekorasi',name:'Pita satin',unit:'roll',p:15000,g:13000,ic:['ribbon','#B8325A']},
- {k:'dek-04',cat:'Dekorasi',name:'Kertas wrapping Korea',unit:'lembar',p:3000,g:2500,ic:['wrap','#E9C6D2']},
- {k:'dek-05',cat:'Dekorasi',name:'Boneka wisuda toga',unit:'pcs',p:25000,g:22000,ic:['doll','#3B2530']},
- {k:'jas-01',cat:'Jasa',name:'Cetak tulisan / nama ucapan',unit:'papan',p:20000,g:17500,ic:['print','#5B5BB8']}
-];
+const DATA=/*DATA-MULAI*/{"items":[
+ {"k": "mbp-01", "cat": "Papan", "name": "Papan ucapan putih 40×60", "unit": "pcs", "p": 35000, "g": 30000, "ic": ["board", "#F4F1EE"]},
+ {"k": "mbp-02", "cat": "Papan", "name": "Standing easel kayu", "unit": "pcs", "p": 45000, "g": 40000, "ic": ["easel", "#E8D5BE"]},
+ {"k": "mbp-03", "cat": "Papan", "name": "Rangka papan bunga 2 m", "unit": "pcs", "p": 150000, "g": 135000, "ic": ["frame", "#EFE3D6"]},
+ {"k": "bng-01", "cat": "Bunga", "name": "Mawar merah artificial", "unit": "tangkai", "p": 6000, "g": 5000, "ic": ["rose", "#C0392B"]},
+ {"k": "bng-02", "cat": "Bunga", "name": "Mawar putih artificial", "unit": "tangkai", "p": 6000, "g": 5000, "ic": ["rose", "#F2EDE4"]},
+ {"k": "bng-03", "cat": "Bunga", "name": "Lily pink artificial", "unit": "tangkai", "p": 9000, "g": 8000, "ic": ["lily", "#E05A8A"]},
+ {"k": "bng-04", "cat": "Bunga", "name": "Hydrangea biru artificial", "unit": "tangkai", "p": 12000, "g": 10500, "ic": ["hydra", "#8FB8DE"]},
+ {"k": "bng-05", "cat": "Bunga", "name": "Daun hijau artificial", "unit": "ikat", "p": 8000, "g": 7000, "ic": ["leaf", "#2E7D50"]},
+ {"k": "dek-01", "cat": "Dekorasi", "name": "Huruf akrilik emas", "unit": "huruf", "p": 7500, "g": 6500, "ic": ["letter", "#C9961A"]},
+ {"k": "dek-02", "cat": "Dekorasi", "name": "Lampu LED fairy 5 m", "unit": "roll", "p": 25000, "g": 22000, "ic": ["led", "#F4C542"]},
+ {"k": "dek-03", "cat": "Dekorasi", "name": "Pita satin", "unit": "roll", "p": 15000, "g": 13000, "ic": ["ribbon", "#B8325A"]},
+ {"k": "dek-04", "cat": "Dekorasi", "name": "Kertas wrapping Korea", "unit": "lembar", "p": 3000, "g": 2500, "ic": ["wrap", "#E9C6D2"]},
+ {"k": "dek-05", "cat": "Dekorasi", "name": "Boneka wisuda toga", "unit": "pcs", "p": 25000, "g": 22000, "ic": ["doll", "#3B2530"]},
+ {"k": "jas-01", "cat": "Jasa", "name": "Cetak tulisan / nama ucapan", "unit": "papan", "p": 20000, "g": 17500, "ic": ["print", "#5B5BB8"]}
+],"ucapan":[
+ {"k": "ucapan-duka", "photos": [{"src": "duka-biru.jpg", "cap": "Biru-emas · bunga atas & bawah", "price": 450000}, {"src": "duka-hitam.jpg", "cap": "Hitam-emas · bunga kiri, kanan & bawah", "price": 500000}, {"src": "duka-pelangi.jpg", "cap": "Hitam-kuning · bunga 4 sisi", "price": null}, {"src": "duka-biru-putih-1.jpg", "cap": "Biru-putih · logo perusahaan", "price": null}, {"src": "duka-biru-putih-2.jpg", "cap": "Biru-putih · bunga tengah & bawah", "price": null}, {"src": "duka-kertas.jpg", "cap": "Papan cetak · hiasan bunga kertas", "price": null}], "name": "Duka Cita", "sub": "Kematian", "c": "#5B6B8C", "ic": "lily", "from": 400000, "ide": ["ide-duka"], "lines": ["Turut Berduka Cita Sedalam-dalamnya", "Selamat Jalan, Semoga Husnul Khotimah", "Semoga Keluarga yang Ditinggalkan Diberi Ketabahan"]},
+ {"k": "ucapan-buka-toko", "photos": [{"src": "buka-showroom-1.jpg", "cap": "Biru · bunga kiri, kanan & bawah", "price": null}, {"src": "buka-showroom-2.jpg", "cap": "Biru-putih · logo perusahaan", "price": null}], "name": "Buka Toko / Usaha", "sub": "Pembukaan, kantor baru", "c": "#C9961A", "ic": "shop", "from": 400000, "ide": ["ide-grand-opening"], "lines": ["Selamat & Sukses atas Pembukaan …", "Semoga Usahanya Lancar dan Berkah", "Selamat atas Diresmikannya Kantor Baru …"]},
+ {"k": "ucapan-pelantikan", "photos": [{"src": "pelantikan-hijau.jpg", "cap": "Hijau-emas tirai · bunga bawah", "price": null}, {"src": "jabatan-merah.jpg", "cap": "Merah · bunga atas & bawah", "price": 450000}, {"src": "sertijab-merah.jpg", "cap": "Serah terima jabatan · bunga kiri, kanan & bawah", "price": 500000}, {"src": "standing-sertijab-1.jpg", "cap": "Standing bunga · serah terima jabatan Kapolres", "price": null, "tall": true}, {"src": "standing-sertijab-2.jpg", "cap": "Standing bunga · serah terima jabatan Kapolres", "price": null, "tall": true}], "name": "Pelantikan / Jabatan Baru", "sub": "Dilantik, naik jabatan", "c": "#2F6B4C", "ic": "medal", "from": 400000, "ide": ["ide-grand-opening"], "lines": ["Selamat atas Dilantiknya Bapak/Ibu … sebagai …", "Selamat Bertugas, Semoga Amanah", "Selamat atas Jabatan Barunya"]},
+ {"k": "ucapan-pernikahan", "photos": [{"src": "wedding-merah.jpg", "cap": "Merah-emas · bunga atas & bawah", "price": 450000}, {"src": "wedding-putih.jpg", "cap": "Putih-hijau · bunga kiri, kanan & bawah", "price": 500000}, {"src": "wedding-hijau.jpg", "cap": "Hijau-emas · bunga 4 sisi", "price": 600000}], "name": "Pernikahan", "sub": "Resepsi, lamaran", "c": "#B8325A", "ic": "rings", "from": 450000, "ide": [], "lines": ["Selamat Menempuh Hidup Baru", "Semoga Menjadi Keluarga Sakinah, Mawaddah, Warahmah", "Happy Wedding … & …"]},
+ {"k": "ucapan-wisuda", "name": "Wisuda", "sub": "Sekolah dan kampus", "c": "#3B2530", "ic": "cap", "from": 150000, "ide": ["ide-wisuda", "ide-buket-wisuda"], "lines": ["Selamat atas Kelulusannya, … S.M", "Selamat Wisuda, Semoga Ilmunya Bermanfaat", "Selamat Memulai Perjalanan Baru"]},
+ {"k": "ucapan-ulang-tahun", "photos": [{"src": "standing-hut-1.jpg", "cap": "Standing bunga · HUT ke-74 bank", "price": null, "tall": true}, {"src": "standing-hut-2.jpg", "cap": "Standing bunga · HUT ke-74 bank", "price": null, "tall": true}], "name": "Ulang Tahun & HUT", "sub": "Pribadi, kantor, instansi", "c": "#E07A3F", "ic": "cake", "from": 150000, "ide": [], "lines": ["Selamat Ulang Tahun, Semoga Panjang Umur", "Dirgahayu … ke-…", "Selamat HUT … ke-…, Semakin Jaya"]},
+ {"k": "ucapan-syukuran", "name": "Syukuran", "sub": "Rumah baru, khitanan, pulang haji", "c": "#6B8E3A", "ic": "house", "from": 150000, "ide": [], "lines": ["Selamat atas Syukuran Rumah Barunya", "Selamat atas Khitanan Ananda …", "Selamat Datang Kembali dari Tanah Suci"]},
+ {"k": "ucapan-lain", "name": "Ucapan Lain", "sub": "Lekas sembuh, terima kasih, pensiun", "c": "#8A5CA8", "ic": "heart", "from": 100000, "ide": [], "lines": ["Semoga Lekas Sembuh", "Terima Kasih atas Pengabdiannya", "Selamat Purnatugas, Selamat Menikmati Masa Pensiun"]}
+]}/*DATA-SELESAI*/;
+const items=DATA.items;
 const byK=Object.fromEntries(items.map(i=>[i.k,i]));
 const ideas=[
  {k:'ide-wisuda',name:'Papan Ucapan Wisuda',svg:['#FFFFFF','#3B2530','#C0392B','SELAMAT WISUDA'],note:'Ilustrasi',
@@ -298,24 +308,7 @@ const ideas=[
  {k:'ide-duka',name:'Papan Duka Cita',svg:['#F4F1EE','#5B6B8C','#FFFFFF','TURUT BERDUKA CITA'],note:'Ilustrasi',
   bom:[['mbp-03',1],['bng-02',30],['bng-04',4],['bng-05',6],['jas-01',1]]}
 ];
-const ucapan=[
- {k:'ucapan-duka',photos:[{src:'duka-biru.jpg',cap:'Biru-emas · bunga atas & bawah',price:450000},{src:'duka-hitam.jpg',cap:'Hitam-emas · bunga kiri, kanan & bawah',price:500000},{src:'duka-pelangi.jpg',cap:'Hitam-kuning · bunga 4 sisi',price:null},{src:'duka-biru-putih-1.jpg',cap:'Biru-putih · logo perusahaan',price:null},{src:'duka-biru-putih-2.jpg',cap:'Biru-putih · bunga tengah & bawah',price:null},{src:'duka-kertas.jpg',cap:'Papan cetak · hiasan bunga kertas',price:null}],name:'Duka Cita',sub:'Kematian',c:'#5B6B8C',ic:'lily',from:400000,ide:['ide-duka'],
-  lines:['Turut Berduka Cita Sedalam-dalamnya','Selamat Jalan, Semoga Husnul Khotimah','Semoga Keluarga yang Ditinggalkan Diberi Ketabahan']},
- {k:'ucapan-buka-toko',photos:[{src:'buka-showroom-1.jpg',cap:'Biru · bunga kiri, kanan & bawah',price:null},{src:'buka-showroom-2.jpg',cap:'Biru-putih · logo perusahaan',price:null}],name:'Buka Toko / Usaha',sub:'Pembukaan, kantor baru',c:'#C9961A',ic:'shop',from:400000,ide:['ide-grand-opening'],
-  lines:['Selamat & Sukses atas Pembukaan …','Semoga Usahanya Lancar dan Berkah','Selamat atas Diresmikannya Kantor Baru …']},
- {k:'ucapan-pelantikan',photos:[{src:'pelantikan-hijau.jpg',cap:'Hijau-emas tirai · bunga bawah',price:null},{src:'jabatan-merah.jpg',cap:'Merah · bunga atas & bawah',price:450000},{src:'sertijab-merah.jpg',cap:'Serah terima jabatan · bunga kiri, kanan & bawah',price:500000},{src:'standing-sertijab-1.jpg',cap:'Standing bunga · serah terima jabatan Kapolres',price:null,tall:true},{src:'standing-sertijab-2.jpg',cap:'Standing bunga · serah terima jabatan Kapolres',price:null,tall:true}],name:'Pelantikan / Jabatan Baru',sub:'Dilantik, naik jabatan',c:'#2F6B4C',ic:'medal',from:400000,ide:['ide-grand-opening'],
-  lines:['Selamat atas Dilantiknya Bapak/Ibu … sebagai …','Selamat Bertugas, Semoga Amanah','Selamat atas Jabatan Barunya']},
- {k:'ucapan-pernikahan',photos:[{src:'wedding-merah.jpg',cap:'Merah-emas · bunga atas & bawah',price:450000},{src:'wedding-putih.jpg',cap:'Putih-hijau · bunga kiri, kanan & bawah',price:500000},{src:'wedding-hijau.jpg',cap:'Hijau-emas · bunga 4 sisi',price:600000}],name:'Pernikahan',sub:'Resepsi, lamaran',c:'#B8325A',ic:'rings',from:450000,ide:[],
-  lines:['Selamat Menempuh Hidup Baru','Semoga Menjadi Keluarga Sakinah, Mawaddah, Warahmah','Happy Wedding … & …']},
- {k:'ucapan-wisuda',name:'Wisuda',sub:'Sekolah dan kampus',c:'#3B2530',ic:'cap',from:150000,ide:['ide-wisuda','ide-buket-wisuda'],
-  lines:['Selamat atas Kelulusannya, … S.M','Selamat Wisuda, Semoga Ilmunya Bermanfaat','Selamat Memulai Perjalanan Baru']},
- {k:'ucapan-ulang-tahun',photos:[{src:'standing-hut-1.jpg',cap:'Standing bunga · HUT ke-74 bank',price:null,tall:true},{src:'standing-hut-2.jpg',cap:'Standing bunga · HUT ke-74 bank',price:null,tall:true}],name:'Ulang Tahun & HUT',sub:'Pribadi, kantor, instansi',c:'#E07A3F',ic:'cake',from:150000,ide:[],
-  lines:['Selamat Ulang Tahun, Semoga Panjang Umur','Dirgahayu … ke-…','Selamat HUT … ke-…, Semakin Jaya']},
- {k:'ucapan-syukuran',name:'Syukuran',sub:'Rumah baru, khitanan, pulang haji',c:'#6B8E3A',ic:'house',from:150000,ide:[],
-  lines:['Selamat atas Syukuran Rumah Barunya','Selamat atas Khitanan Ananda …','Selamat Datang Kembali dari Tanah Suci']},
- {k:'ucapan-lain',name:'Ucapan Lain',sub:'Lekas sembuh, terima kasih, pensiun',c:'#8A5CA8',ic:'heart',from:100000,ide:[],
-  lines:['Semoga Lekas Sembuh','Terima Kasih atas Pengabdiannya','Selamat Purnatugas, Selamat Menikmati Masa Pensiun']}
-];
+const ucapan=DATA.ucapan;
 const ucIcon=(t,c)=>`<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${{
  lily:'<path d="M24 40V22"/><path d="M24 22c-6-2-9-8-8-14 5 2 8 7 8 14zM24 22c6-2 9-8 8-14-5 2-8 7-8 14zM24 22c0-6 0-10 0-14"/><path d="M24 32c-5 0-8-3-9-6 5 0 8 2 9 6"/>',
  shop:'<path d="M8 20h32l-3-10H11z"/><path d="M11 20v18h26V20"/><path d="M20 38V28h8v10"/>',
@@ -398,7 +391,7 @@ function renderItems(){
  const s=q.value.trim().toLowerCase();
  const list=items.filter(i=>(cat==='Semua'||i.cat===cat)&&(!s||i.name.toLowerCase().includes(s)));
  document.getElementById('items').innerHTML=list.length?list.map(i=>`<div class="item icard"><button type="button" class="iopen" data-h="${i.k}">
-  <div class="ic" style="background:var(--roseBg)">${icon(i.ic)}</div>
+  <div class="ic" style="background:var(--roseBg);overflow:hidden">${i.img?`<img src="${i.img}" alt="${esc(i.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`:icon(i.ic)}</div>
   <span class="code">${i.k.toUpperCase()} · ${i.cat}</span><h3>${esc(i.name)}</h3>
   <div class="pr"><span class="price">${rp(i.p)}<span class="muted" style="font-weight:600;font-size:14px"> /${i.unit}</span></span><small>Grosir ${rp(i.g)}</small></div></button>
   <a class="btn wbtn" href="${waURL(`Halo Mawar Sharon, saya mau pesan *${i.name}* (${i.k.toUpperCase()}).
@@ -437,7 +430,7 @@ function showItem(it){
  const u=usedIn(it.k);
  const msg=`Halo Mawar Sharon, saya mau pesan *${it.name}* (${it.k.toUpperCase()}). Jumlah: `;
  body.innerHTML=`<button class="x" data-close aria-label="Tutup">×</button><span class="code muted" style="font-weight:800">${it.k.toUpperCase()} · ${it.cat}</span><h2>${esc(it.name)}</h2>
- <div class="pic" style="height:220px">${icon(it.ic)}</div>
+ <div class="pic" style="height:220px">${it.img?`<img src="${it.img}" alt="${esc(it.name)}" style="width:100%;height:100%;object-fit:contain">`:icon(it.ic)}</div>
  <p style="font-size:20px;margin:0"><span class="price">${rp(it.p)}</span> / ${it.unit} <span class="muted">· grosir</span> <span class="price" style="color:var(--leaf)">${rp(it.g)}</span></p>
  <h3 style="margin:20px 0 4px">Bisa dibuat jadi apa?</h3>
  ${u.length?`<ul class="uses">${u.map(d=>`<li><a href="#${d.k}">${esc(d.name)}</a> <span class="muted">· total bahan ${rp(total(d.bom))}</span></li>`).join('')}</ul>`:`<p class="muted">Contoh rangkaian untuk barang ini segera ditambahkan.</p>`}

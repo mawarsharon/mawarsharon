@@ -80,6 +80,9 @@ dialog::backdrop{background:rgba(30,26,27,.55)}
  .it{grid-template-columns:90px 1fr}.it .pic{width:90px;height:76px}.it .f{grid-template-columns:1fr 1fr;grid-column:1/-1}.it .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
  .cat-h label{margin-left:0;width:100%}
 }
+.pw{position:relative;display:block}.pw input{width:100%;padding-right:56px!important;box-sizing:border-box}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;cursor:pointer;color:var(--soft);display:grid;place-items:center;border-radius:10px;padding:0}
+.eye:hover{background:#0000000a;color:var(--rose)}.eye svg{width:24px;height:24px}
 </style></head>
 <body>
 <header>
@@ -389,6 +392,15 @@ $('#tayang').onclick=async()=>{const b=$('#tayang');let data;
  }catch(e){toast(e.message==='KUNCI'?'Kunci akses tidak berlaku lagi. Klik Keluar lalu masuk dengan kunci baru.':'Gagal menayangkan: '+e.message,1)}
  finally{b.disabled=false;b.textContent='Simpan & tayangkan'}};
 
+/* tombol mata: lihat/sembunyikan isi kotak sandi */
+const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.4M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+function pasangMata(root=document){root.querySelectorAll('input[type=password]:not([data-mata])').forEach(i=>{
+ i.dataset.mata=1;const w=document.createElement('span');w.className='pw';i.parentNode.insertBefore(w,i);w.appendChild(i);
+ const b=document.createElement('button');b.type='button';b.className='eye';b.innerHTML=EYE_ON;b.setAttribute('aria-label','Lihat isi');b.title='Lihat isi';
+ b.onclick=()=>{const lihat=i.type==='password';i.type=lihat?'text':'password';b.innerHTML=lihat?EYE_OFF:EYE_ON;const t=lihat?'Sembunyikan isi':'Lihat isi';b.title=t;b.setAttribute('aria-label',t);i.focus()};
+ w.appendChild(b)})}
+new MutationObserver(()=>pasangMata()).observe(document.body,{childList:true,subtree:true});
 $('#kodeBtn').onclick=()=>aturKode(false);
 if(TOKEN)start();else showLogin();
 </script>

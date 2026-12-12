@@ -134,7 +134,22 @@ def main():
     sudah = baca('terposting.json', {})
     antri = [a for a in antri if a.get('src') and a['src'] not in sudah]
     if not antri:
-        print('Antrian kosong.'); tulis('antrian.json', []); simpan_git('Antrian posting dibersihkan [otomatis]'); return
+        print('Antrian kosong.')
+        token = os.environ.get('META_PAGE_TOKEN', '').strip()
+        if token and not UJI:  # tes sambungan kunci, tanpa memposting
+            waktu = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime('%d-%m-%Y %H:%M')
+            try:
+                page_id, ig_id, ptok = cari_halaman(token)
+                nama = api(f'{page_id}?fields=name', token=ptok).get('name', page_id)
+                ig = api(f'{ig_id}?fields=username', token=ptok).get('username') if ig_id else None
+                ok = bool(ig_id)
+                pesan = f'Kunci Meta tersambung: Halaman {nama}' + (f' dan Instagram @{ig}.' if ig else '. Instagram BELUM tersambung ke Halaman ini.')
+            except Exception as e:
+                ok, pesan = False, f'Kunci Meta bermasalah: {e}'
+            print(pesan)
+            tulis('status.json', {'waktu': waktu, 'ok': ok, 'pesan': pesan, 'antre': 0})
+            simpan_git('Cek kunci Meta [otomatis]')
+        return
     D = data_web()
     cari = {f['src']: (u, f) for u in D['ucapan'] for f in u.get('photos', [])}
     token = os.environ.get('META_PAGE_TOKEN', '').strip()

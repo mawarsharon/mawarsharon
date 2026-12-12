@@ -6,28 +6,30 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#920013">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
-:root{--rose:#920013;--roseBg:#FBEDEE;--ink:#1E1A1B;--soft:#6B6265;--line:#EADCDD;--ok:#2E7D50;--card:#FAF7F6}
+:root{--rose:#920013;--roseBg:#FBEDEE;--ink:#2B2427;--soft:#6B6265;--line:#EADCDD;--ok:#2E7D50;--card:#FAF7F6}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;font:17px/1.5 'Plus Jakarta Sans','Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);background:var(--card)}
+body{margin:0;font:400 16px/1.6 'Plus Jakarta Sans','Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);background:var(--card);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;letter-spacing:.005em}
 header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header img{width:38px;height:38px;border-radius:8px}
 header h1{font-size:19px;margin:0}
 header .sp{flex:1}
 .pill{padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;background:#EAF5EE;color:var(--ok)}
 .pill.warn{background:#FFF4DC;color:#8A5A00}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--rose);background:var(--rose);color:#fff;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--rose);background:var(--rose);color:#fff;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
 .btn.line{background:#fff;color:var(--rose)}
 .btn.sm{min-height:40px;padding:0 14px;font-size:14px}
 .btn.gray{border-color:var(--line);background:#fff;color:var(--ink)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 main{max-width:1100px;margin:0 auto;padding:18px 18px 140px}
 .tabs{display:flex;gap:8px;margin:4px 0 16px;flex-wrap:wrap}
-.tabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 20px;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer;color:var(--ink)}
+.tabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 20px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;color:var(--ink)}
 .tabs button[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#fff}
-.help{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--soft);margin:0 0 16px}
-.help b{color:var(--ink)}
+.help{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--soft);margin:0 0 16px;font-size:15px;line-height:1.65}
+.help b{color:var(--ink);font-weight:600}
 .cat{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:16px}
 .cat-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .dot{width:16px;height:16px;border-radius:50%}
@@ -38,22 +40,22 @@ main{max-width:1100px;margin:0 auto;padding:18px 18px 140px}
 .ph{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
 .ph img{width:150px;height:100px;object-fit:cover;border-radius:10px;background:#eee}
 .ph .f{display:grid;grid-template-columns:1fr 170px;gap:8px 12px}
-label{font-size:13px;color:var(--soft);font-weight:700;display:grid;gap:3px}
+label{font-size:13.5px;color:var(--soft);font-weight:600;display:grid;gap:4px}
 .acts{display:flex;flex-direction:column;gap:6px}
 .acts div{display:flex;gap:6px}
-input[type=text],input[type=number],input[type=password],select{width:100%;font:inherit;font-size:16px;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=text],input[type=number],input[type=password],select{width:100%;font:inherit;font-size:16px;font-weight:500;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 input:focus{outline:none;border-color:var(--rose)}
 .chk{display:flex!important;align-items:center;gap:8px;font-size:14px!important;font-weight:600!important;color:var(--ink)!important}
 .chk input{width:22px;height:22px;accent-color:var(--rose)}
 .empty{color:var(--soft);font-style:italic;margin:4px 0 8px}
-.new{position:relative}.new::after{content:'BARU';position:absolute;top:6px;left:6px;background:var(--rose);color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+.new{position:relative}.new::after{content:'BARU';position:absolute;top:6px;left:6px;background:var(--rose);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
 .add{margin-top:12px}
 .items{display:grid;gap:10px}
 .it{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
 .it .pic{width:110px;height:90px;border-radius:10px;background:var(--roseBg);display:grid;place-items:center;overflow:hidden;color:var(--soft);font-size:13px;text-align:center}
 .it .pic img{width:100%;height:100%;object-fit:cover}
 .it .f{display:grid;grid-template-columns:90px 140px 1fr 100px 120px 120px;gap:8px 10px}
-.code{font-weight:800;font-size:15px;padding:9px 0;color:var(--ink)}
+.code{font-weight:700;font-size:15px;padding:9px 0;color:var(--ink)}
 dialog{border:0;border-radius:20px;padding:0;width:min(1000px,96vw);max-height:94vh}
 dialog::backdrop{background:rgba(30,26,27,.55)}
 .dlg{padding:18px;display:grid;gap:12px}
@@ -85,7 +87,7 @@ dialog::backdrop{background:rgba(30,26,27,.55)}
 }
 .cat-h .mv{display:flex;gap:6px;margin-left:auto}
 .cset{margin:0 0 12px;border:1px dashed var(--line);border-radius:14px;background:var(--card)}
-.cset summary{cursor:pointer;padding:10px 14px;font-weight:800;color:var(--rose);list-style:none}
+.cset summary{cursor:pointer;padding:10px 14px;font-weight:700;color:var(--rose);list-style:none}
 .cset summary::-webkit-details-marker{display:none}
 .cset[open] summary{border-bottom:1px dashed var(--line)}
 .cset .in{padding:12px 14px;display:grid;gap:12px}
@@ -155,7 +157,7 @@ async function bacaKunci(){
  return null}
 const formPat=()=>`<label>Kunci akses GitHub<input type="password" id="tok" placeholder="github_pat_…" autocomplete="off"></label>
  <button class="btn" id="masuk">Masuk</button>
- <details><summary style="cursor:pointer;font-weight:800;color:var(--rose)">Cara membuat kunci akses (sekali saja)</summary>
+ <details><summary style="cursor:pointer;font-weight:700;color:var(--rose)">Cara membuat kunci akses (sekali saja)</summary>
  <ol>
   <li>Masuk GitHub dengan akun <b>mawarsharon</b>, buka <b>github.com/settings/personal-access-tokens/new</b>.</li>
   <li><b>Token name</b>: <code>editor web</code>. <b>Expiration</b>: pilih <b>1 year</b> (atau No expiration).</li>

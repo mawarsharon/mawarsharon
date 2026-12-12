@@ -4,7 +4,7 @@ Dijalankan oleh GitHub Actions (.github/workflows/posting-sosmed.yml) setiap sos
 - antrian.json   : [{"src": "wedding-1.jpg", "waktu": "..."}]   (diisi editor)
 - terposting.json: {"wedding-1.jpg": {"ig": "...", "fb": "...", "waktu": "..."}}
 - status.json    : hasil percobaan terakhir (untuk ditampilkan editor)
-Kunci: secret META_PAGE_TOKEN (Page access token yang tidak kedaluwarsa). ID halaman & IG dicari otomatis.
+Kunci: secret META_PAGE_TOKEN (kunci Halaman, atau kunci pengguna sistem dari Business Settings; keduanya bisa). ID halaman & IG dicari otomatis.
 Pakai lokal untuk uji: python posting_sosmed.py <folder web> --uji   (tidak mengirim apa pun)
 """
 import os, sys, json, time, datetime, subprocess, urllib.request, urllib.parse
@@ -98,6 +98,22 @@ def api(path, data=None, token=''):
         raise RuntimeError(msg)
 
 
+def cari_halaman(token):
+    """Terima kunci Halaman ATAU kunci pengguna/pengguna-sistem.
+    Kunci pengguna ditukar otomatis dengan kunci Halaman Mawar Sharon."""
+    try:
+        me = api('me?fields=id,name,instagram_business_account', token=token)
+        if 'instagram_business_account' in me or 'id' in me and api(f"{me['id']}?fields=category", token=token).get('category'):
+            return me['id'], (me.get('instagram_business_account') or {}).get('id'), token
+    except RuntimeError:
+        pass
+    hal = api('me/accounts?fields=id,name,access_token,instagram_business_account', token=token).get('data', [])
+    if not hal:
+        raise RuntimeError('Kunci Meta tidak punya akses ke Halaman Facebook mana pun. Pastikan Halaman Mawar Sharon Lamongan diberikan ke kunci ini.')
+    pilih = next((h for h in hal if 'mawar sharon' in h.get('name', '').lower()), hal[0])
+    return pilih['id'], (pilih.get('instagram_business_account') or {}).get('id'), pilih.get('access_token') or token
+
+
 def git(*a):
     return subprocess.run(['git', *a], cwd=WEB, capture_output=True, text=True)
 
@@ -138,8 +154,7 @@ def main():
     simpan_git('Foto untuk Instagram [otomatis]')  # foto IG harus sudah online sebelum dikirim ke Meta
     time.sleep(10)
 
-    me = api('me?fields=id,name,instagram_business_account', token=token)
-    page_id = me['id']; ig_id = (me.get('instagram_business_account') or {}).get('id')
+    page_id, ig_id, token = cari_halaman(token)
     hasil, gagal = [], []
     for a, u, f, img, cap in siap:
         url = RAW + urllib.parse.quote(img)

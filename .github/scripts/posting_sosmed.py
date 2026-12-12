@@ -1,7 +1,7 @@
 """Robot posting Instagram & Facebook untuk foto papan Mawar Sharon.
 
 Dijalankan oleh GitHub Actions (.github/workflows/posting-sosmed.yml) setiap sosmed/antrian.json berubah.
-- antrian.json   : [{"src": "wedding-1.jpg", "waktu": "..."}]   (diisi editor)
+- antrian.json   : [{"src": "wedding-1.jpg", "waktu": "...", "story": true}]   (diisi editor; story = ikut story IG & Halaman FB)
 - terposting.json: {"wedding-1.jpg": {"ig": "...", "fb": "...", "waktu": "..."}}
 - status.json    : hasil percobaan terakhir (untuk ditampilkan editor)
 Kunci: secret META_PAGE_TOKEN (kunci Halaman, atau kunci pengguna sistem dari Business Settings; keduanya bisa). ID halaman & IG dicari otomatis.
@@ -85,6 +85,84 @@ def foto_ig(src):
     return 'sosmed/img/' + src
 
 
+FONT_CARI = {
+    'bold': ['/usr/share/fonts/truetype/montserrat/Montserrat-Bold.ttf', '/usr/share/fonts/opentype/montserrat/Montserrat-Bold.otf',
+             '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 'C:/Windows/Fonts/segoeuib.ttf', 'C:/Windows/Fonts/arialbd.ttf'],
+    'semi': ['/usr/share/fonts/truetype/montserrat/Montserrat-SemiBold.ttf', '/usr/share/fonts/opentype/montserrat/Montserrat-SemiBold.otf',
+             '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 'C:/Windows/Fonts/seguisb.ttf', 'C:/Windows/Fonts/arial.ttf'],
+}
+
+
+def font(jenis, ukuran):
+    from PIL import ImageFont
+    for p in FONT_CARI[jenis]:
+        if os.path.exists(p):
+            return ImageFont.truetype(p, ukuran)
+    return ImageFont.load_default(ukuran)
+
+
+def foto_story(u, f, src):
+    """Gambar story tegak 1080x1920: latar foto buram, foto papan di tengah, logo, acara, harga, nomor WA.
+    Hasil: sosmed/story/<src>."""
+    from PIL import ImageDraw, ImageFilter, ImageEnhance
+    W, H, MERAH = 1080, 1920, (146, 0, 19)
+    im = Image.open(os.path.join(WEB, src)).convert('RGB')
+    # latar: foto diperbesar, dibuat buram & gelap
+    sc = max(W / im.width, H / im.height)
+    bg = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
+    bg = bg.crop(((bg.width - W) // 2, (bg.height - H) // 2, (bg.width - W) // 2 + W, (bg.height - H) // 2 + H))
+    bg = ImageEnhance.Brightness(bg.filter(ImageFilter.GaussianBlur(40))).enhance(0.45)
+    c = bg.copy(); d = ImageDraw.Draw(c)
+
+    def tengah(teks, y, fnt, isi=(255, 255, 255)):
+        w = d.textlength(teks, font=fnt); d.text(((W - w) / 2, y), teks, font=fnt, fill=isi)
+
+    def pas(teks, jenis, ukuran, lebar):
+        while ukuran > 26 and d.textlength(teks, font=font(jenis, ukuran)) > lebar: ukuran -= 2
+        return font(jenis, ukuran)
+
+    # Instagram menutupi ±250 px atas (nama akun) dan ±260 px bawah (kotak balas): isi diletakkan di antaranya.
+    # kepala: logo + nama toko, satu baris
+    f1, f2 = font('bold', 44), font('semi', 28)
+    t1, t2 = 'MAWAR SHARON', 'Toko Bunga Lamongan · sejak 2013'
+    lw = max(d.textlength(t1, font=f1), d.textlength(t2, font=f2))
+    x0, y0 = (W - (104 + 24 + lw)) / 2, 236
+    logo_p = os.path.join(WEB, 'icon-192.png')
+    if os.path.exists(logo_p):
+        lg = Image.open(logo_p).convert('RGBA').resize((96, 96), Image.LANCZOS)
+        m = Image.new('L', (96, 96), 0); ImageDraw.Draw(m).ellipse((0, 0, 95, 95), fill=255)
+        d.ellipse((x0, y0, x0 + 104, y0 + 104), fill=(255, 255, 255)); c.paste(lg, (int(x0) + 4, y0 + 4), m)
+    d.text((x0 + 128, y0 + 6), t1, font=f1, fill=(255, 255, 255))
+    d.text((x0 + 128, y0 + 60), t2, font=f2, fill=(245, 225, 228))
+
+    # foto papan + teks, ditaruh di tengah area aman
+    TEKS = 315
+    ph = im.copy(); ph.thumbnail((940, 900), Image.LANCZOS)
+    pad = 12
+    grup = ph.height + 2 * pad + 44 + TEKS
+    top = 380 + max(0, (1660 - 380 - grup) // 2)
+    x, y = (W - ph.width) // 2, top + pad
+    d.rounded_rectangle((x - pad, y - pad, x + ph.width + pad, y + ph.height + pad), 34, fill=(255, 255, 255))
+    m = Image.new('L', ph.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, ph.width - 1, ph.height - 1), 24, fill=255)
+    c.paste(ph, (x, y), m)
+
+    acara = u['name'].split(' /')[0]
+    yb = y + ph.height + pad + 44
+    tengah(f'Papan Bunga {acara}', yb, pas(f'Papan Bunga {acara}', 'bold', 58, 980))
+    tengah(f['cap'], yb + 78, pas(f['cap'], 'semi', 34, 980), (245, 225, 228))
+    harga = rp(f['price']) if f.get('price') else 'Tanya harga lewat WA'
+    tengah(harga, yb + 132, font('bold', 52), (255, 214, 102))
+    t = f'Pesan lewat WA {WA}'; fw = font('bold', 42); tw = d.textlength(t, font=fw)
+    bx0, by0 = (W - tw) / 2 - 48, yb + 219
+    d.rounded_rectangle((bx0, by0, bx0 + tw + 96, by0 + 96), 48, fill=MERAH)
+    d.text((bx0 + 48, by0 + 22), t, font=fw, fill=(255, 255, 255))
+
+    os.makedirs(os.path.join(SOS, 'story'), exist_ok=True)
+    nama = os.path.splitext(src)[0] + '.jpg'
+    c.save(os.path.join(SOS, 'story', nama), quality=90, optimize=True, progressive=True)
+    return 'sosmed/story/' + nama
+
+
 def api(path, data=None, token=''):
     params = dict(data or {}); params['access_token'] = token
     body = urllib.parse.urlencode(params).encode()
@@ -164,9 +242,9 @@ def main():
     for a in antri:
         if a['src'] not in cari: print('Lewati (foto sudah dihapus dari web):', a['src']); continue
         u, f = cari[a['src']]
-        siap.append((a, u, f, foto_ig(a['src']), caption(u, f)))
+        siap.append((a, u, f, foto_ig(a['src']), caption(u, f), foto_story(u, f, a['src']) if a.get('story') else None))
     if UJI:
-        for a, u, f, img, cap in siap: print('---', a['src'], '->', img, '\n' + cap)
+        for a, u, f, img, cap, sty in siap: print('---', a['src'], '->', img, '| story:', sty or '-', '\n' + cap)
         return
     if not token:
         tulis('status.json', {'waktu': now(), 'ok': False, 'pesan': 'Kunci Meta (META_PAGE_TOKEN) belum dipasang. Foto tetap mengantre.', 'antre': len(siap)})
@@ -176,7 +254,7 @@ def main():
 
     page_id, ig_id, token = cari_halaman(token)
     hasil, gagal = [], []
-    for a, u, f, img, cap in siap:
+    for a, u, f, img, cap, sty in siap:
         url = RAW + urllib.parse.quote(img)
         rec = {'waktu': now()}
         try:
@@ -197,6 +275,25 @@ def main():
                 rec['ig_error'] = str(e)
         else:
             rec['ig_error'] = 'Instagram belum tersambung ke Halaman Facebook'
+        if sty:  # story IG + story Halaman Facebook (gambar tegak yang sama)
+            surl = RAW + urllib.parse.quote(sty)
+            if ig_id:
+                try:
+                    c = api(f'{ig_id}/media', {'image_url': surl, 'media_type': 'STORIES'}, token)['id']
+                    for _ in range(20):
+                        st = api(f'{c}?fields=status_code', token=token).get('status_code')
+                        if st == 'FINISHED': break
+                        if st == 'ERROR': raise RuntimeError('Instagram menolak gambar story ini')
+                        time.sleep(3)
+                    rec['ig_story'] = api(f'{ig_id}/media_publish', {'creation_id': c}, token)['id']
+                except Exception as e:
+                    rec['ig_story_error'] = str(e)
+            try:
+                ph = api(f'{page_id}/photos', {'url': surl, 'published': 'false'}, token)['id']
+                fs = api(f'{page_id}/photo_stories', {'photo_id': ph}, token)
+                rec['fb_story'] = fs.get('post_id') or fs.get('id') or True
+            except Exception as e:
+                rec['fb_story_error'] = str(e)
         if 'fb' in rec or 'ig' in rec:
             sudah[a['src']] = rec; hasil.append(a['src'])
         else:
@@ -210,10 +307,11 @@ def main():
         if a.get('coba', 0) < 3: sisa.append(a)
     tulis('antrian.json', sisa)
     tulis('terposting.json', sudah)
-    errs = [f"{s}: IG {sudah[s].get('ig_error')}" for s in hasil if sudah[s].get('ig_error')] + \
-           [f"{s}: FB {sudah[s].get('fb_error')}" for s in hasil if sudah[s].get('fb_error')]
+    errs = [f"{s}: {lbl} {sudah[s].get(k)}" for s in hasil for k, lbl in
+            (('ig_error', 'IG'), ('fb_error', 'FB'), ('ig_story_error', 'story IG'), ('fb_story_error', 'story FB')) if sudah[s].get(k)]
+    nstory = sum(1 for s in hasil if sudah[s].get('ig_story') or sudah[s].get('fb_story'))
     tulis('status.json', {'waktu': now(), 'ok': not gagal and not errs, 'terposting': hasil, 'gagal': gagal + errs,
-                          'pesan': (f'{len(hasil)} foto terposting.' if hasil else 'Tidak ada foto yang terposting.') + (' Ada masalah: ' + '; '.join(gagal + errs) if gagal or errs else '')})
+                          'pesan': (f'{len(hasil)} foto terposting' + (f', {nstory} juga masuk story' if nstory else '') + '.' if hasil else 'Tidak ada foto yang terposting.') + (' Ada masalah: ' + '; '.join(gagal + errs) if gagal or errs else '')})
     simpan_git('Hasil posting IG & Facebook [otomatis]')
     if gagal: sys.exit(1)
 

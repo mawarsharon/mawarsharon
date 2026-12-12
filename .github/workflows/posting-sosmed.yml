@@ -18,6 +18,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install --quiet pillow
+      - name: Font story (Montserrat)
+        run: sudo apt-get install -y -qq fonts-montserrat >/dev/null 2>&1 || echo 'Montserrat tidak tersedia, pakai DejaVu'
       - name: Posting
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}

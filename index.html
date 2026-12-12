@@ -577,9 +577,12 @@ document.querySelectorAll('.sbtn').forEach(b=>b.addEventListener('click',()=>{co
 const box=document.getElementById('heroPhoto');
 const order=['wedding-merah','duka-biru','jabatan-merah','wedding-putih','duka-hitam','sertijab-merah','wedding-hijau'];
 const list=[];order.forEach(n=>(window.UC||[]).forEach(u=>(u.photos||[]).forEach((f,i)=>{if(f.src===n+'.jpg'&&f.price)list.push({u,f,i})})));
+document.querySelectorAll('.quick a').forEach(x=>{if(!(window.UC||[]).some(u=>'#'+u.k===x.getAttribute('href')))x.remove()});
+if(!list.length)(window.UC||[]).forEach(u=>(u.photos||[]).forEach((f,i)=>{if(list.length<7&&!f.tall)list.push({u,f,i})}));
+if(!list.length){box.style.display='none';return}
 const cap=document.getElementById('heroCap'),price=document.getElementById('heroPrice');
 let n=0,paused=false,timer;
-const label=x=>{cap.textContent='Papan '+x.u.name.split(' /')[0];price.textContent='Rp '+Math.round(x.f.price/1000)+' rb';box.dataset.h=x.u.k;box.dataset.pi=x.i};
+const label=x=>{cap.textContent='Papan '+x.u.name.split(' /')[0];price.textContent=x.f.price?'Rp '+Math.round(x.f.price/1000)+' rb':'Tanya harga';box.dataset.h=x.u.k;box.dataset.pi=x.i};
 const auto=()=>{clearInterval(timer);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)timer=setInterval(()=>{if(!paused&&!document.hidden)go(n+1)},4000)};
 box.addEventListener('mouseenter',()=>paused=true);box.addEventListener('mouseleave',()=>paused=false);
 const stop=e=>e.stopPropagation();

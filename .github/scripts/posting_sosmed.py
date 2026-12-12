@@ -7,6 +7,7 @@ Dijalankan oleh GitHub Actions (.github/workflows/posting-sosmed.yml) setiap sos
 Kunci: secret META_PAGE_TOKEN (kunci Halaman, atau kunci pengguna sistem dari Business Settings; keduanya bisa). ID halaman & IG dicari otomatis.
 Pakai lokal untuk uji: python posting_sosmed.py <folder web> --uji   (tidak mengirim apa pun)
 """
+import re
 import os, sys, json, time, datetime, subprocess, urllib.request, urllib.parse
 from PIL import Image
 
@@ -15,7 +16,7 @@ UJI = '--uji' in sys.argv
 OWNER_REPO = os.environ.get('GITHUB_REPOSITORY', 'mawarsharon/mawarsharon')
 RAW = f'https://raw.githubusercontent.com/{OWNER_REPO}/main/'
 SITE = 'https://mawarsharon.github.io/mawarsharon/'
-WA = '0819-9099-0711'
+WA = '0819-9099-0711'  # diganti otomatis dari index.html (const WA) saat robot jalan
 GRAPH = 'https://graph.facebook.com/'
 SOS = os.path.join(WEB, 'sosmed')
 TAGS = {
@@ -42,7 +43,11 @@ def tulis(nama, isi):
 
 
 def data_web():
+    global WA
     h = open(os.path.join(WEB, 'index.html'), encoding='utf-8').read()
+    m = re.search(r"const WA='(\d+)'", h)
+    if m:
+        l = '0' + m.group(1)[2:]; WA = f'{l[:4]}-{l[4:8]}-{l[8:]}'
     return json.loads(h.split('/*DATA-MULAI*/')[1].split('/*DATA-SELESAI*/')[0])
 
 

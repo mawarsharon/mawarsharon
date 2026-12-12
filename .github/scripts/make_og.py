@@ -5,6 +5,13 @@ import sys, io, os, html, datetime
 from PIL import Image
 d = sys.argv[1]; base = 'https://mawarsharon.github.io/mawarsharon/'
 h = io.open(os.path.join(d, 'index.html'), encoding='utf-8').read()
+def _wa_tampil(h):
+    import re
+    m = re.search(r"const WA='(\d+)'", h)
+    d = m.group(1) if m else '6281990990711'
+    l = '0' + d[2:]
+    return f'{l[:4]}-{l[4:8]}-{l[8:]}'
+WA_TAMPIL = _wa_tampil(h)
 os.makedirs(os.path.join(d, 'p'), exist_ok=True)
 today = datetime.date.today().isoformat()
 
@@ -24,7 +31,7 @@ for k, acara, src, cap, price in foto:
     acara1 = acara.split(' /')[0]
     harga = f"Rp {price:,}".replace(',', '.') if price else 'tanya harga lewat WhatsApp'
     title = html.escape(f'Papan Bunga {acara1} Lamongan · {cap} | Mawar Sharon')
-    desc = html.escape(f'Contoh papan bunga {acara1.lower()} ({cap}) hasil kerja asli Mawar Sharon, toko bunga Lamongan sejak 2013. Harga {harga}. Pesan lewat WhatsApp 0819-9099-0711, diantar ke Lamongan dan sekitarnya.')
+    desc = html.escape(f'Contoh papan bunga {acara1.lower()} ({cap}) hasil kerja asli Mawar Sharon, toko bunga Lamongan sejak 2013. Harga {harga}. Pesan lewat WhatsApp {WA_TAMPIL}, diantar ke Lamongan dan sekitarnya.')
     url = f'{base}p/{n}.html'; urls.append((url, f'{base}{src}', title))
     io.open(os.path.join(d, 'p', n + '.html'), 'w', encoding='utf-8', newline='\n').write(f'''<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>

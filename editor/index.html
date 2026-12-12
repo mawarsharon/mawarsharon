@@ -165,14 +165,14 @@ async function cobaMasuk(tok,tawarkanKode){
  catch(e){TOKEN='';showLogin(e.message==='KUNCI'?'Kunci GitHub di balik kode ini sudah tidak berlaku. Masuk dengan kunci GitHub baru, lalu buat kode akses lagi.':e.message,tawarkanKode)}}
 function aturKode(baru){
  $('#dlgBody').innerHTML=`<h2>${baru?'Buat kode akses':'Ganti kode akses'}</h2>
- <p style="margin:0">Dengan kode ini, editor bisa dibuka di HP/laptop mana pun tanpa kunci GitHub. Pakai <b>minimal 10 huruf/angka</b>, misalnya gabungan kata yang mudah diingat: <code>mawar-merah-2013</code>.</p>
+ <p style="margin:0">Dengan kode ini, editor bisa dibuka di HP/laptop mana pun tanpa kunci GitHub. Pakai <b>minimal 8 huruf/angka</b>, misalnya gabungan kata yang mudah diingat: <code>mawar-merah-2013</code>.</p>
  <label>Kode akses<input type="password" id="k1" autocomplete="new-password"></label>
  <label>Ulangi kode akses<input type="password" id="k2" autocomplete="new-password"></label>
  <p style="color:var(--soft);font-size:15px;margin:0">Jangan memakai kode yang mudah ditebak (tanggal lahir, 12345678). Siapa pun yang tahu kode ini bisa mengubah web.</p>
  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn gray" id="kBatal">${baru?'Nanti saja':'Batal'}</button><button class="btn" id="kSimpan">Simpan kode</button></div>`;
  $('#kBatal').onclick=()=>$('#dlg').close();
  $('#kSimpan').onclick=async()=>{const a=$('#k1').value,b=$('#k2').value;
-  if(a.length<10){toast('Kode akses minimal 10 huruf/angka',1);return}
+  if(a.length<8){toast("Kode akses minimal 8 huruf/angka",1);return}
   if(/^\d+$/.test(a)){toast('Jangan hanya angka. Campur dengan huruf.',1);return}
   if(a!==b){toast('Kedua kode tidak sama',1);return}
   const btn=$('#kSimpan');btn.disabled=true;btn.textContent='Menyimpan…';

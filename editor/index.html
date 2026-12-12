@@ -102,7 +102,7 @@ const A='/*DATA-MULAI*/',B='/*DATA-SELESAI*/';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let TOKEN=localStorage.getItem('ms_token')||'';
-let D=null,ORIG='',USED=[],FILES=new Set(),NEWF={},loadedSha='';
+let D=null,ORIG='',USED=[],FILES=new Set(),NEWF={},loadedSha='',POSTQ=new Set(),ANTRI=[],SUDAH={},STAT=null;
 const LOGO=new Image();LOGO.src='logo.png';
 
 function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',err?8000:3000)}
@@ -146,7 +146,9 @@ async function fetchRemote(){
  const tree=await gh(`/repos/${OWNER}/${REPO}/git/trees/${c.tree.sha}?recursive=1`);
  const ix=tree.tree.find(t=>t.path==='index.html');
  const blob=await gh(`/repos/${OWNER}/${REPO}/git/blobs/${ix.sha}`);
- return{sha,treeSha:c.tree.sha,html:b64ToText(blob.content),files:new Set(tree.tree.map(t=>t.path))}}
+ const map=Object.fromEntries(tree.tree.map(t=>[t.path,t.sha]));
+ const js=async(p,d)=>map[p]?JSON.parse(b64ToText((await gh(`/repos/${OWNER}/${REPO}/git/blobs/${map[p]}`)).content)):d;
+ return{sha,treeSha:c.tree.sha,html:b64ToText(blob.content),files:new Set(tree.tree.map(t=>t.path)),antri:await js('sosmed/antrian.json',[]),sudah:await js('sosmed/terposting.json',{}),stat:await js('sosmed/status.json',null)}}
 function parse(html){return JSON.parse(html.split(A)[1].split(B)[0])}
 function usedItems(html){return[...new Set([...html.split(B)[1].matchAll(/\['([a-z]{3}-\d+)',\s*\d+\]/g)].map(m=>m[1]))]}
 async function start(){
@@ -155,9 +157,10 @@ async function start(){
   const dr=JSON.parse(localStorage.getItem('ms_draft')||'null');
   if(dr&&dr.base===ORIG&&dr.data&&JSON.stringify(dr.data)!==ORIG&&!Object.keys(dr.newf||{}).length&&confirm('Ada perubahan yang belum ditayangkan dari sebelumnya. Lanjutkan perubahan itu?'))D=dr.data;
   else D=JSON.parse(ORIG);
+  ANTRI=r.antri;SUDAH=r.sudah;STAT=r.stat;POSTQ=new Set();
   NEWF={};build();render()}
  catch(e){if(e.message==='KUNCI'){localStorage.removeItem('ms_token');showLogin('Kunci salah atau sudah kedaluwarsa. Buat kunci baru.')}else $('#app').innerHTML=`<p class="loading">Gagal memuat: ${esc(e.message)}<br><br><button class="btn" onclick="start()">Coba lagi</button></p>`}}
-function dirty(){return D&&(JSON.stringify(D)!==ORIG||Object.keys(NEWF).length>0)}
+function dirty(){return D&&(JSON.stringify(D)!==ORIG||Object.keys(NEWF).length>0||POSTQ.size>0)}
 function changed(){const d=dirty();$('#bar').classList.toggle('on',d);$('#status').hidden=false;
  $('#status').textContent=d?'Belum ditayangkan':'Sama dengan web ✓';$('#status').className='pill'+(d?' warn':'');
  if(!Object.keys(NEWF).length)localStorage.setItem('ms_draft',JSON.stringify({base:ORIG,data:D}))}
@@ -167,14 +170,22 @@ $('#batal').onclick=()=>{if(confirm('Batalkan semua perubahan yang belum ditayan
 /* ---------- TAMPILAN ---------- */
 function build(){
  $('#app').innerHTML=`<div class="tabs"><button data-t="foto" aria-pressed="true">Foto Papan Ucapan</button><button data-t="barang" aria-pressed="false">Barang Grosir</button></div>
- <section id="tab-foto"><p class="help"><b>Cara pakai:</b> ubah keterangan atau harga langsung di kotaknya. Harga dikosongkan = tampil “Tanya harga”. Klik <b>+ Tambah foto</b> untuk foto baru, lalu ketuk tepi kiri papan supaya logo terpasang. Setelah selesai, klik <b>Simpan &amp; tayangkan</b> di bawah.</p><div id="cats"></div></section>
+ <section id="tab-foto"><p class="help" id="sosStat" hidden></p><p class="help"><b>Cara pakai:</b> ubah keterangan atau harga langsung di kotaknya. Harga dikosongkan = tampil “Tanya harga”. Klik <b>+ Tambah foto</b> untuk foto baru, lalu ketuk tepi kiri papan supaya logo terpasang. Setelah selesai, klik <b>Simpan &amp; tayangkan</b> di bawah.</p><div id="cats"></div></section>
  <section id="tab-barang" hidden><p class="help"><b>Cara pakai:</b> ubah nama, satuan, atau harga langsung di kotaknya. Klik <b>Pilih foto</b> untuk memasang foto asli barang. Setelah selesai, klik <b>Simpan &amp; tayangkan</b> di bawah.</p><div class="items" id="items"></div><button class="btn line add" id="addItem">+ Tambah barang</button></section>`;
  document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#tab-foto').hidden=b.dataset.t!=='foto';$('#tab-barang').hidden=b.dataset.t!=='barang'};
  $('#cats').addEventListener('input',onCatInput);$('#cats').addEventListener('click',onCatClick);
  $('#items').addEventListener('input',onItemInput);$('#items').addEventListener('click',onItemClick);$('#addItem').onclick=addItem;
 }
+function postBtn(src){
+ if(SUDAH[src])return '<span style="font-size:13px;font-weight:700;color:var(--ok)">Sudah di IG/FB ✓</span>';
+ if(ANTRI.some(a=>a.src===src))return '<span style="font-size:13px;font-weight:700;color:#8A5A00">Mengantre posting…</span>';
+ return POSTQ.has(src)?`<button class="btn sm" data-post="${src}" title="Klik untuk batal">✓ Akan diposting</button>`:`<button class="btn line sm" data-post="${src}">Posting ke IG &amp; FB</button>`}
+function showStat(){const el=$('#sosStat');if(!el)return;const parts=[];
+ if(ANTRI.length)parts.push(`<b>${ANTRI.length} foto</b> sedang mengantre untuk diposting ke IG &amp; Facebook.`);
+ if(STAT)parts.push(`Posting terakhir (${esc(STAT.waktu)}): ${esc(STAT.pesan)}`);
+ el.hidden=!parts.length;el.innerHTML='<b>Instagram &amp; Facebook:</b> '+parts.join(' ')}
 const imgSrc=p=>NEWF[p]?NEWF[p].url:'../'+p;
-function render(){renderCats();renderItems();changed()}
+function render(){renderCats();renderItems();showStat();changed()}
 function renderCats(){
  $('#cats').innerHTML=D.ucapan.map((u,ui)=>`<div class="cat">
   <div class="cat-h"><span class="dot" style="background:${u.c}"></span><h2>${esc(u.name)}</h2><span class="muted">${(u.photos||[]).length} foto</span>
@@ -187,7 +198,7 @@ function renderCats(){
      <label class="chk"><input type="checkbox" data-u="${ui}" data-p="${pi}" data-f="tall" ${f.tall?'checked':''}> Foto tegak / standing bunga</label>
     </div>
     <div class="acts"><div><button class="btn gray sm" data-mv="-1" data-u="${ui}" data-p="${pi}" ${pi?'':'disabled'} aria-label="Naikkan">↑</button><button class="btn gray sm" data-mv="1" data-u="${ui}" data-p="${pi}" ${pi<u.photos.length-1?'':'disabled'} aria-label="Turunkan">↓</button></div>
-     <button class="btn gray sm" data-del="${ui}:${pi}">Hapus</button></div>
+     <button class="btn gray sm" data-del="${ui}:${pi}">Hapus</button>${postBtn(f.src)}</div>
    </div>`).join('')||'<p class="empty">Belum ada foto untuk acara ini.</p>'}</div>
   <button class="btn line add" data-addfoto="${ui}">+ Tambah foto ${esc(u.name.split(' /')[0])}</button></div>`).join('');
 }
@@ -196,9 +207,10 @@ function onCatInput(e){const el=e.target;if(!el.dataset.f)return;const u=D.ucapa
  else{const f=u.photos[+el.dataset.p],k=el.dataset.f;if(k==='tall'){if(el.checked)f.tall=true;else delete f.tall}else if(k==='price')f.price=el.value===''?null:+el.value;else f[k]=el.value}
  changed()}
 function onCatClick(e){const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.post){const s=b.dataset.post;if(POSTQ.has(s))POSTQ.delete(s);else POSTQ.add(s);render();return}
  if(b.dataset.mv){const u=D.ucapan[+b.dataset.u],i=+b.dataset.p,j=i+ +b.dataset.mv;[u.photos[i],u.photos[j]]=[u.photos[j],u.photos[i]];render()}
  else if(b.dataset.del){const[ui,pi]=b.dataset.del.split(':').map(Number),u=D.ucapan[ui],f=u.photos[pi];
-  if(confirm(`Hapus foto “${f.cap}” dari web?`)){u.photos.splice(pi,1);if(NEWF[f.src])delete NEWF[f.src];render()}}
+  if(confirm(`Hapus foto “${f.cap}” dari web?`)){u.photos.splice(pi,1);POSTQ.delete(f.src);if(NEWF[f.src])delete NEWF[f.src];render()}}
  else if(b.dataset.addfoto)pickFile(file=>openLogo(+b.dataset.addfoto,file));
 }
 
@@ -224,6 +236,7 @@ async function openLogo(ui,file){
   <div class="row"><label style="flex:1;min-width:240px">Keterangan foto (warna · letak bunga)<input type="text" id="nCap" placeholder="contoh: Merah-emas · bunga atas & bawah"></label>
    <label>Harga (Rp) — kosong = Tanya harga<input type="number" inputmode="numeric" id="nPrice" min="0" step="1000" placeholder="Tanya harga" style="width:200px"></label>
    <label class="chk"><input type="checkbox" id="nTall" ${H>W?'checked':''}> Foto tegak / standing bunga</label></div>
+  <label class="chk" style="background:#EEF3FB;border-radius:12px;padding:10px 14px"><input type="checkbox" id="nPost" checked> Posting juga ke <b>Instagram &amp; Facebook</b> setelah ditayangkan</label>
   <div class="row" style="justify-content:flex-end"><button class="btn gray" id="cancel">Batal</button><button class="btn" id="ok" disabled>Pakai foto ini</button></div>`;
  const cv=$('#cv'),ctx=cv.getContext('2d');ctx.imageSmoothingQuality='high';
  const logoBox=()=>{const lw=Math.floor(W*lebar),lh=Math.floor(LOGO.height*lw/LOGO.width);return[Math.floor(cx*W)-Math.floor(lw/2),Math.floor(cy*H)-Math.floor(lh/2),lw,lh]};
@@ -237,7 +250,7 @@ async function openLogo(ui,file){
   draw(false);const blob=await canvasBlob(cv,.88);const name=newName(u.k);
   NEWF[name]={blob,url:URL.createObjectURL(blob)};
   const pr=$('#nPrice').value;const nf={src:name,cap,price:pr===''?null:+pr};if($('#nTall').checked)nf.tall=true;
-  (u.photos=u.photos||[]).push(nf);$('#dlg').close();render();toast('Foto ditambahkan. Jangan lupa klik Simpan & tayangkan.')};
+  (u.photos=u.photos||[]).push(nf);if($('#nPost').checked)POSTQ.add(name);$('#dlg').close();render();toast('Foto ditambahkan. Jangan lupa klik Simpan & tayangkan.')};
  $('#dlg').showModal();
 }
 
@@ -311,14 +324,21 @@ $('#tayang').onclick=async()=>{const b=$('#tayang');let data;
   for(const[p,f]of Object.entries(NEWF)){if(!usedPaths.has(p))continue;const bl=await gh(`/repos/${OWNER}/${REPO}/git/blobs`,{method:'POST',body:JSON.stringify({content:await blobB64(f.blob),encoding:'base64'})});tree.push({path:p,mode:'100644',type:'blob',sha:bl.sha})}
   const ib=await gh(`/repos/${OWNER}/${REPO}/git/blobs`,{method:'POST',body:JSON.stringify({content:textB64(html),encoding:'base64'})});
   tree.push({path:'index.html',mode:'100644',type:'blob',sha:ib.sha});
+  const allSrc=new Set(data.ucapan.flatMap(u=>(u.photos||[]).map(f=>f.src)));
+  const baru=[...POSTQ].filter(s=>allSrc.has(s)&&!r.sudah[s]&&!r.antri.some(a=>a.src===s));
+  let antriBaru=r.antri;
+  if(baru.length){antriBaru=[...r.antri,...baru.map(src=>({src,waktu:new Date().toISOString()}))];
+   const ab=await gh(`/repos/${OWNER}/${REPO}/git/blobs`,{method:'POST',body:JSON.stringify({content:textB64(JSON.stringify(antriBaru,null,1)+'\n'),encoding:'base64'})});
+   tree.push({path:'sosmed/antrian.json',mode:'100644',type:'blob',sha:ab.sha})}
   const t=await gh(`/repos/${OWNER}/${REPO}/git/trees`,{method:'POST',body:JSON.stringify({base_tree:r.treeSha,tree})});
   const now=new Date().toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
   const c=await gh(`/repos/${OWNER}/${REPO}/git/commits`,{method:'POST',body:JSON.stringify({message:`Update dari editor online (${now})`,tree:t.sha,parents:[r.sha]})});
   await gh(`/repos/${OWNER}/${REPO}/git/refs/heads/${BR}`,{method:'PATCH',body:JSON.stringify({sha:c.sha})});
   // berhasil
   Object.keys(NEWF).forEach(p=>FILES.add(p));
+  ANTRI=antriBaru;POSTQ=new Set();
   ORIG=JSON.stringify(data);D=JSON.parse(ORIG);NEWF={};loadedSha=c.sha;localStorage.removeItem('ms_draft');render();
-  toast('Tersimpan ✓ Web online berubah dalam 2-3 menit.');
+  toast('Tersimpan ✓ Web online berubah dalam 2-3 menit.'+(baru.length?`\n${baru.length} foto akan diposting ke IG & Facebook dalam ±5 menit.`:''));
  }catch(e){toast(e.message==='KUNCI'?'Kunci akses tidak berlaku lagi. Klik Keluar lalu masuk dengan kunci baru.':'Gagal menayangkan: '+e.message,1)}
  finally{b.disabled=false;b.textContent='Simpan & tayangkan'}};
 

@@ -1,9 +1,11 @@
 {
- "waktu": "13-12-2026 08:34",
- "ok": true,
+ "waktu": "13-12-2026 08:53",
+ "ok": false,
  "terposting": [
-  "wisuda-2.jpg"
+  "wisuda-3.jpg"
  ],
- "gagal": [],
- "pesan": "1 foto terposting, 1 juga masuk story."
+ "gagal": [
+  "wisuda-3.jpg: IG Media ID is not available"
+ ],
+ "pesan": "1 foto terposting, 1 juga masuk story. Ada masalah: wisuda-3.jpg: IG Media ID is not available"
 }

@@ -3,11 +3,12 @@
   "src": "syukuran-2.jpg",
   "waktu": "2026-12-14T04:12:20.103Z",
   "story": true,
-  "coba": 1
+  "coba": 2
  },
  {
   "src": "syukuran-3.jpg",
   "waktu": "2026-12-14T04:13:45.128Z",
-  "story": true
+  "story": true,
+  "coba": 1
  }
 ]

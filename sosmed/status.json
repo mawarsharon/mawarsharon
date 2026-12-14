@@ -1,10 +1,12 @@
 {
- "waktu": "14-12-2026 11:15",
+ "waktu": "14-12-2026 11:22",
  "ok": false,
  "terposting": [],
  "gagal": [
   "syukuran-2.jpg: An unknown error has occurred.",
-  "syukuran-3.jpg: An unknown error has occurred."
+  "syukuran-3.jpg: An unknown error has occurred.",
+  "syukuran-4.jpg: An unknown error has occurred.",
+  "ucapan-3.jpg: An unknown error has occurred."
  ],
- "pesan": "Tidak ada foto yang terposting. Ada masalah: syukuran-2.jpg: An unknown error has occurred.; syukuran-3.jpg: An unknown error has occurred."
+ "pesan": "Tidak ada foto yang terposting. Ada masalah: syukuran-2.jpg: An unknown error has occurred.; syukuran-3.jpg: An unknown error has occurred.; syukuran-4.jpg: An unknown error has occurred.; ucapan-3.jpg: An unknown error has occurred."
 }

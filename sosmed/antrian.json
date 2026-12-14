@@ -1,24 +1,20 @@
 [
  {
-  "src": "syukuran-2.jpg",
-  "waktu": "2026-12-14T04:12:20.103Z",
+  "src": "syukuran-3.jpg",
+  "waktu": "2026-12-14T04:13:45.128Z",
   "story": true,
   "coba": 2
  },
  {
-  "src": "syukuran-3.jpg",
-  "waktu": "2026-12-14T04:13:45.128Z",
+  "src": "syukuran-4.jpg",
+  "waktu": "2026-12-14T04:16:36.084Z",
   "story": true,
   "coba": 1
  },
  {
-  "src": "syukuran-4.jpg",
-  "waktu": "2026-12-14T04:16:36.084Z",
-  "story": true
- },
- {
   "src": "ucapan-3.jpg",
   "waktu": "2026-12-14T04:17:43.006Z",
-  "story": true
+  "story": true,
+  "coba": 1
  }
 ]

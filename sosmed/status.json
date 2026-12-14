@@ -1,9 +1,9 @@
 {
- "waktu": "14-12-2026 10:41",
- "ok": true,
- "terposting": [
-  "syukuran-1.jpg"
+ "waktu": "14-12-2026 11:13",
+ "ok": false,
+ "terposting": [],
+ "gagal": [
+  "syukuran-2.jpg: An unknown error has occurred."
  ],
- "gagal": [],
- "pesan": "1 foto terposting, 1 juga masuk story."
+ "pesan": "Tidak ada foto yang terposting. Ada masalah: syukuran-2.jpg: An unknown error has occurred."
 }

@@ -1,9 +1,11 @@
 {
- "waktu": "16-12-2026 13:14",
- "ok": true,
+ "waktu": "16-12-2026 13:34",
+ "ok": false,
  "terposting": [
-  "ucapan-7.jpg"
+  "ucapan-8.jpg"
  ],
- "gagal": [],
- "pesan": "1 foto terposting, 1 juga masuk story."
+ "gagal": [
+  "ucapan-8.jpg: IG Instagram belum tersambung ke Halaman Facebook"
+ ],
+ "pesan": "1 foto terposting, 1 juga masuk story. Ada masalah: ucapan-8.jpg: IG Instagram belum tersambung ke Halaman Facebook"
 }

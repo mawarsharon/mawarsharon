@@ -1,0 +1,36 @@
+name: Undang admin portofolio (sekali pakai)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  undang:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kirim undangan admin
+        env:
+          TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          EMAIL: ${{ secrets.UNDANGAN_EMAIL }}
+          BISNIS: '1619765904543421'
+        shell: python
+        run: |
+          import os, json, urllib.request, urllib.parse, urllib.error
+          G = 'https://graph.facebook.com/v21.0/'
+          T, E, B = os.environ['TOKEN'], os.environ['EMAIL'], os.environ['BISNIS']
+          def api(path, data=None):
+              q = dict(data or {}); q['access_token'] = T
+              enc = urllib.parse.urlencode(q)
+              req = urllib.request.Request(G + path + ('' if data else ('&' if '?' in path else '?') + enc), data=enc.encode() if data else None)
+              try:
+                  return json.load(urllib.request.urlopen(req, timeout=60))
+              except urllib.error.HTTPError as e:
+                  return json.loads(e.read() or b'{}')
+          print('Pengguna portofolio sekarang:')
+          for u in api(B + '/business_users?fields=name,role', None).get('data', []):
+              print(' -', u.get('name'), '|', u.get('role'))
+          print('Undangan tertunda:', len(api(B + '/pending_users', None).get('data', [])))
+          r = api(B + '/business_users', {'email': E, 'role': 'ADMIN'})
+          if 'error' in r:
+              print('GAGAL:', r['error'].get('message'), '| kode', r['error'].get('code'), r['error'].get('error_subcode'))
+              raise SystemExit(1)
+          print('BERHASIL: undangan admin terkirim. id', r.get('id'))

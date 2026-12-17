@@ -273,7 +273,7 @@ function render(){renderCats();renderItems();renderToko();showStat();changed()}
 function renderCats(){
  $('#cats').innerHTML=D.ucapan.map((u,ui)=>`<div class="cat">
   <div class="cat-h"><span class="dot" style="background:${u.c}"></span><h2>${esc(u.name)}</h2><span class="muted">${(u.photos||[]).length} foto</span>
-   <span class="mv"><button class="btn gray sm" data-cmv="-1" data-u="${ui}" ${ui?'':'disabled'} aria-label="Naikkan acara" title="Naikkan urutan acara">↑</button><button class="btn gray sm" data-cmv="1" data-u="${ui}" ${ui<D.ucapan.length-1?'':'disabled'} aria-label="Turunkan acara" title="Turunkan urutan acara">↓</button><button class="btn gray sm danger" data-cdel="${ui}">Hapus acara</button></span></div>
+   <span class="mv"><button class="btn gray sm" data-cren="${ui}" title="Ganti nama acara">✎ Ganti nama</button><button class="btn gray sm" data-cmv="-1" data-u="${ui}" ${ui?'':'disabled'} aria-label="Naikkan acara" title="Naikkan urutan acara">↑</button><button class="btn gray sm" data-cmv="1" data-u="${ui}" ${ui<D.ucapan.length-1?'':'disabled'} aria-label="Turunkan acara" title="Turunkan urutan acara">↓</button><button class="btn gray sm danger" data-cdel="${ui}">Hapus acara</button></span></div>
   <details class="cset" data-u="${ui}" ${OPEN.has(u.k)?'open':''}><summary>✎ Ubah acara: nama, ikon, warna, harga mulai &amp; contoh tulisan</summary><div class="in">
    <div class="cgrid"><label>Nama acara<input type="text" data-u="${ui}" data-f="name" value="${esc(u.name)}"></label>
     <label>Keterangan kecil<input type="text" data-u="${ui}" data-f="sub" value="${esc(u.sub||'')}" placeholder="contoh: Kantor, keluarga"></label>
@@ -314,6 +314,9 @@ function onCatClick(e){const b=e.target.closest('button');if(!b)return;
  if(b.dataset.ldel){const[ui,li]=b.dataset.ldel.split(':').map(Number),u=D.ucapan[ui];if(!u.lines[li]||confirm(`Hapus contoh tulisan “${u.lines[li]}”?`)){u.lines.splice(li,1);render()}return}
  if(b.dataset.lmv){const u=D.ucapan[+b.dataset.u],i=+b.dataset.l,j=i+ +b.dataset.lmv;[u.lines[i],u.lines[j]]=[u.lines[j],u.lines[i]];render();return}
  if(b.dataset.cmv){const i=+b.dataset.u,j=i+ +b.dataset.cmv;[D.ucapan[i],D.ucapan[j]]=[D.ucapan[j],D.ucapan[i]];render();return}
+ if(b.dataset.cren){const u=D.ucapan[+b.dataset.cren],n=prompt('Nama baru untuk acara ini:',u.name||'');
+  if(n==null)return;const t=n.trim();if(!t){toast('Nama acara tidak boleh kosong',1);return}
+  if(t!==u.name){u.name=t;render();toast('Nama acara diganti. Jangan lupa klik Simpan & tayangkan.')}return}
  if(b.dataset.cdel){const ui=+b.dataset.cdel,u=D.ucapan[ui],n=(u.photos||[]).length;
   if(D.ucapan.length<=1){toast('Minimal harus ada satu jenis acara',1);return}
   if(!confirm(`Hapus jenis acara “${u.name}”?`+(n?`\n\n${n} foto di dalamnya juga ikut hilang dari web.`:'')))return;

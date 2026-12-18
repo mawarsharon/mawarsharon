@@ -403,6 +403,7 @@ function pickFile(cb){pickCb=cb;$('#file').value='';$('#file').click()}
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f&&pickCb)pickCb(f)});
 function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Gambar tidak bisa dibuka'));i.src=src})}
 const PREFIX={'ucapan-duka':'duka','ucapan-pernikahan':'wedding','ucapan-pelantikan':'pelantikan','ucapan-buka-toko':'buka','ucapan-ulang-tahun':'hut','ucapan-wisuda':'wisuda','ucapan-syukuran':'syukuran','ucapan-lain':'ucapan'};
+function waktuSkrg(){const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`}
 function newName(k){const b=PREFIX[k]||(k||'').replace(/^ucapan-/,'').slice(0,20)||'papan';let n=1;const all=new Set([...FILES,...Object.keys(NEWF),...D.ucapan.flatMap(u=>(u.photos||[]).map(f=>f.src))]);while(all.has(`${b}-${n}.jpg`)||all.has(`p/${b}-${n}.html`))n++;return `${b}-${n}.jpg`}
 function canvasBlob(c,q){return new Promise(r=>c.toBlob(r,'image/jpeg',q))}
 async function openLogo(ui,file){
@@ -433,7 +434,7 @@ async function openLogo(ui,file){
  $('#ok').onclick=async()=>{const cap=$('#nCap').value.trim();if(!cap){toast('Isi keterangan fotonya dulu',1);$('#nCap').focus();return}
   draw(false);const blob=await canvasBlob(cv,.88);const name=newName(u.k);
   NEWF[name]={blob,url:URL.createObjectURL(blob)};
-  const pr=$('#nPrice').value;const nf={src:name,cap,price:pr===''?null:+pr};if($('#nTall').checked)nf.tall=true;
+  const pr=$('#nPrice').value;const nf={src:name,cap,price:pr===''?null:+pr,t:waktuSkrg()};if($('#nTall').checked)nf.tall=true;
   (u.photos=u.photos||[]).push(nf);if($('#nPost').checked){POSTQ.add(name);if($('#nStory').checked)STORYQ.add(name)}localStorage.setItem('ms_story',$('#nStory').checked?'1':'0');$('#dlg').close();render();toast('Foto ditambahkan. Jangan lupa klik Simpan & tayangkan.')};
  $('#dlg').showModal();
 }
@@ -490,7 +491,7 @@ function clean(){
  for(const k of USED)if(!seen.has(k))throw new Error('Barang '+k.toUpperCase()+' dipakai di Inspirasi rangkaian, jadi tidak boleh dihapus');
  const order=['k','photos','name','sub','c','ic','from','ide','lines'];
  const ks=new Set();const ucapan=D.ucapan.map(u=>{const nm=String(u.name||'').trim();if(!nm)throw new Error('Ada jenis acara tanpa nama');if(ks.has(u.k))throw new Error('Jenis acara dobel: '+nm);ks.add(u.k);
-  const v={...u,name:nm,sub:String(u.sub||'').trim(),c:/^#[0-9a-f]{3,8}$/i.test(u.c||'')?u.c:'#920013',ic:u.ic||'heart',ide:u.ide||[],lines:(u.lines||[]).map(l=>String(l).trim()).filter(Boolean),from:num(u.from)||0};const ph=(u.photos||[]).map(f=>{const x={src:f.src,cap:String(f.cap||'').trim()||'Papan bunga',price:num(f.price)};if(f.tall)x.tall=true;return x});
+  const v={...u,name:nm,sub:String(u.sub||'').trim(),c:/^#[0-9a-f]{3,8}$/i.test(u.c||'')?u.c:'#920013',ic:u.ic||'heart',ide:u.ide||[],lines:(u.lines||[]).map(l=>String(l).trim()).filter(Boolean),from:num(u.from)||0};const ph=(u.photos||[]).map(f=>{const x={src:f.src,cap:String(f.cap||'').trim()||'Papan bunga',price:num(f.price)};if(f.tall)x.tall=true;if(f.t)x.t=String(f.t);return x});
   if(ph.length)v.photos=ph;else delete v.photos;const o={};order.forEach(k=>{if(k in v)o[k]=v[k]});Object.keys(v).forEach(k=>{if(!(k in o))o[k]=v[k]});return o});
  return{items,ucapan}}
 function dump(d){return('{"items":[\n'+d.items.map(i=>' '+JSON.stringify(i)).join(',\n')+'\n],"ucapan":[\n'+d.ucapan.map(u=>' '+JSON.stringify(u)).join(',\n')+'\n]}').replace(/<\//g,'<\\/')}

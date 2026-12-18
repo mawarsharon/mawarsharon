@@ -55,10 +55,14 @@ def rp(n):
     return 'Rp ' + f'{n:,}'.replace(',', '.')
 
 
+def judul(u):
+    acara = u['name'].split(' /')[0].strip()
+    return acara if re.search(r'papan|buket|bunga|standing|bouquet', acara, re.I) else 'Papan Bunga ' + acara
+
+
 def caption(u, f):
-    acara = u['name'].split(' /')[0]
     harga = rp(f['price']) if f.get('price') else 'Tanya harga lewat WhatsApp'
-    return (f"Papan Bunga {acara} · {f['cap']}\n"
+    return (f"{judul(u)} · {f['cap']}\n"
             f"{harga} · Diantar ke Lamongan dan sekitarnya\n\n"
             f"Pesan lewat WhatsApp {WA}\n"
             f"Lihat contoh lainnya: {SITE}\n\n"
@@ -67,21 +71,56 @@ def caption(u, f):
             f"{BASE_TAGS} {TAGS.get(u['k'], '')}").strip()
 
 
-def foto_ig(src):
-    """Instagram hanya menerima rasio 4:5 s/d 1.91:1 -> beri tepi putih kalau perlu. Hasil: sosmed/img/<src>."""
+def foto_ig(src, u=None, f=None):
+    """Gambar feed 4:5 (1080x1350) berdesain: kepala logo, foto papan, acara, keterangan, harga, kaki WA.
+    Hasil: sosmed/img/<src>."""
+    from PIL import ImageDraw
+    W, H, MERAH = 1080, 1350, (146, 0, 19)
     im = Image.open(os.path.join(WEB, src)).convert('RGB')
-    im.thumbnail((1440, 1440), Image.LANCZOS)
-    w, h = im.size
-    if h / w > 1.25:  # terlalu tinggi -> lebarkan jadi 4:5
-        W, H = round(h * 0.8), h
-    elif w / h > 1.91:  # terlalu lebar -> tinggikan
-        W, H = w, round(w / 1.91)
-    else:
-        W, H = w, h
-    c = Image.new('RGB', (W, H), 'white'); c.paste(im, ((W - w) // 2, (H - h) // 2))
+    c = Image.new('RGB', (W, H), 'white'); d = ImageDraw.Draw(c)
+
+    def tengah(teks, y, fnt, isi):
+        w = d.textlength(teks, font=fnt); d.text(((W - w) / 2, y), teks, font=fnt, fill=isi)
+
+    def pas(teks, jenis, ukuran, lebar):
+        while ukuran > 22 and d.textlength(teks, font=font(jenis, ukuran)) > lebar: ukuran -= 2
+        return font(jenis, ukuran)
+
+    # kepala: logo bulat + nama toko
+    logo_p = os.path.join(WEB, 'icon-192.png')
+    if os.path.exists(logo_p):
+        lg = Image.open(logo_p).convert('RGBA').resize((92, 92), Image.LANCZOS)
+        m = Image.new('L', (92, 92), 0); ImageDraw.Draw(m).ellipse((0, 0, 91, 91), fill=255)
+        d.ellipse((56, 40, 156, 140), fill=(240, 228, 230)); c.paste(lg, (60, 44), m)
+    d.text((178, 46), 'MAWAR SHARON', font=font('bold', 42), fill=MERAH)
+    d.text((178, 100), 'Toko Bunga Lamongan · sejak 2013', font=font('semi', 27), fill=(110, 110, 110))
+    d.rectangle((56, 172, W - 56, 174), fill=(240, 228, 230))
+
+    # kaki: tombol WA merah selebar gambar
+    d.rectangle((0, 1218, W, H), fill=MERAH)
+    tengah(f'Pesan lewat WA {WA}', 1240, font('bold', 42), (255, 255, 255))
+    tengah('mawarsharon.github.io/mawarsharon', 1298, font('semi', 26), (255, 214, 220))
+
+    # tengah: foto + teks, diratakan di antara kepala dan kaki
+    tag = judul(u) if u else 'Papan Bunga'
+    cap = (f or {}).get('cap', '')
+    harga = rp(f['price']) if f and f.get('price') else 'Tanya harga lewat WA'
+    TEKS = 64 + 22 + 48 + 14 + 66
+    ph = im.copy(); ph.thumbnail((968, 1196 - 196 - TEKS - 34), Image.LANCZOS)
+    top = 196 + max(0, (1196 - 196 - (ph.height + 34 + TEKS)) // 2)
+    x = (W - ph.width) // 2
+    d.rounded_rectangle((x - 3, top - 3, x + ph.width + 3, top + ph.height + 3), 30, fill=(236, 226, 228))
+    m = Image.new('L', ph.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, ph.width - 1, ph.height - 1), 28, fill=255)
+    c.paste(ph, (x, top), m)
+    y = top + ph.height + 34
+    ft = pas(tag.upper(), 'bold', 30, 900); tw = d.textlength(tag.upper(), font=ft)
+    d.rounded_rectangle(((W - tw) / 2 - 30, y, (W + tw) / 2 + 30, y + 60), 30, fill=MERAH)
+    tengah(tag.upper(), y + 13, ft, (255, 255, 255))
+    if cap: tengah(cap, y + 86, pas(cap, 'semi', 38, 960), (45, 45, 45))
+    tengah(harga, y + 148, font('bold', 60 if f and f.get('price') else 50), MERAH)
+
     os.makedirs(os.path.join(SOS, 'img'), exist_ok=True)
-    out = os.path.join(SOS, 'img', src)
-    c.save(out, quality=90, optimize=True, progressive=True)
+    c.save(os.path.join(SOS, 'img', src), quality=90, optimize=True, progressive=True)
     return 'sosmed/img/' + src
 
 
@@ -148,7 +187,7 @@ def foto_story(u, f, src):
 
     acara = u['name'].split(' /')[0]
     yb = y + ph.height + pad + 44
-    tengah(f'Papan Bunga {acara}', yb, pas(f'Papan Bunga {acara}', 'bold', 58, 980))
+    tengah(judul(u), yb, pas(judul(u), 'bold', 58, 980))
     tengah(f['cap'], yb + 78, pas(f['cap'], 'semi', 34, 980), (245, 225, 228))
     harga = rp(f['price']) if f.get('price') else 'Tanya harga lewat WA'
     tengah(harga, yb + 132, font('bold', 52), (255, 214, 102))
@@ -212,7 +251,18 @@ def simpan_git(pesan):
     raise RuntimeError('Gagal menyimpan hasil ke GitHub')
 
 
+def contoh(srcs):
+    """Buat gambar contoh feed + story tanpa memposting (untuk dicek dulu)."""
+    D = data_web()
+    cari = {f['src']: (u, f) for u in D['ucapan'] for f in u.get('photos', [])}
+    for s in srcs:
+        u, f = cari[s]
+        print(foto_ig(s, u, f), foto_story(u, f, s))
+
+
 def main():
+    if '--contoh' in sys.argv:
+        return contoh(sys.argv[sys.argv.index('--contoh') + 1:])
     antri = baca('antrian.json', [])
     sudah = baca('terposting.json', {})
     antri = [a for a in antri if a.get('src') and a['src'] not in sudah]
@@ -242,7 +292,7 @@ def main():
     for a in antri:
         if a['src'] not in cari: print('Lewati (foto sudah dihapus dari web):', a['src']); continue
         u, f = cari[a['src']]
-        siap.append((a, u, f, foto_ig(a['src']), caption(u, f), foto_story(u, f, a['src']) if a.get('story') else None))
+        siap.append((a, u, f, foto_ig(a['src'], u, f), caption(u, f), foto_story(u, f, a['src']) if a.get('story') else None))
     if UJI:
         for a, u, f, img, cap, sty in siap: print('---', a['src'], '->', img, '| story:', sty or '-', '\n' + cap)
         return

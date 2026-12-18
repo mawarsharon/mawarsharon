@@ -141,60 +141,50 @@ def font(jenis, ukuran):
 
 
 def foto_story(u, f, src):
-    """Gambar story tegak 1080x1920: latar foto buram, foto papan di tengah, logo, acara, harga, nomor WA.
-    Hasil: sosmed/story/<src>."""
+    """Gambar story tegak 1080x1920 (gaya A, elegan gelap): latar foto buram gelap, logo & nama toko,
+    foto papan berbingkai putih, judul & harga emas, tombol WA putih. Hasil: sosmed/story/<src>."""
     from PIL import ImageDraw, ImageFilter, ImageEnhance
-    W, H, MERAH = 1080, 1920, (146, 0, 19)
+    W, H, MERAH, EMAS, PUTIH = 1080, 1920, (146, 0, 19), (255, 214, 102), (255, 255, 255)
     im = Image.open(os.path.join(WEB, src)).convert('RGB')
-    # latar: foto diperbesar, dibuat buram & gelap
     sc = max(W / im.width, H / im.height)
     bg = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
     bg = bg.crop(((bg.width - W) // 2, (bg.height - H) // 2, (bg.width - W) // 2 + W, (bg.height - H) // 2 + H))
-    bg = ImageEnhance.Brightness(bg.filter(ImageFilter.GaussianBlur(40))).enhance(0.45)
-    c = bg.copy(); d = ImageDraw.Draw(c)
+    c = ImageEnhance.Brightness(bg.filter(ImageFilter.GaussianBlur(36))).enhance(0.35)
+    d = ImageDraw.Draw(c)
 
-    def tengah(teks, y, fnt, isi=(255, 255, 255)):
-        w = d.textlength(teks, font=fnt); d.text(((W - w) / 2, y), teks, font=fnt, fill=isi)
+    def tengah(teks, y, fnt, isi):
+        d.text(((W - d.textlength(teks, font=fnt)) / 2, y), teks, font=fnt, fill=isi)
 
     def pas(teks, jenis, ukuran, lebar):
-        while ukuran > 26 and d.textlength(teks, font=font(jenis, ukuran)) > lebar: ukuran -= 2
+        while ukuran > 24 and d.textlength(teks, font=font(jenis, ukuran)) > lebar: ukuran -= 2
         return font(jenis, ukuran)
 
-    # Instagram menutupi ±250 px atas (nama akun) dan ±260 px bawah (kotak balas): isi diletakkan di antaranya.
-    # kepala: logo + nama toko, satu baris
-    f1, f2 = font('bold', 44), font('semi', 28)
-    t1, t2 = 'MAWAR SHARON', 'Toko Bunga Lamongan · sejak 2013'
-    lw = max(d.textlength(t1, font=f1), d.textlength(t2, font=f2))
-    x0, y0 = (W - (104 + 24 + lw)) / 2, 236
+    # Instagram menutupi ±250 px atas dan ±260 px bawah: isi diletakkan di antaranya.
     logo_p = os.path.join(WEB, 'icon-192.png')
     if os.path.exists(logo_p):
-        lg = Image.open(logo_p).convert('RGBA').resize((96, 96), Image.LANCZOS)
-        m = Image.new('L', (96, 96), 0); ImageDraw.Draw(m).ellipse((0, 0, 95, 95), fill=255)
-        d.ellipse((x0, y0, x0 + 104, y0 + 104), fill=(255, 255, 255)); c.paste(lg, (int(x0) + 4, y0 + 4), m)
-    d.text((x0 + 128, y0 + 6), t1, font=f1, fill=(255, 255, 255))
-    d.text((x0 + 128, y0 + 60), t2, font=f2, fill=(245, 225, 228))
+        n, x0 = 120, (W - 120) // 2
+        lg = Image.open(logo_p).convert('RGBA').resize((n, n), Image.LANCZOS)
+        m = Image.new('L', (n, n), 0); ImageDraw.Draw(m).ellipse((0, 0, n - 1, n - 1), fill=255)
+        d.ellipse((x0 - 5, 255, x0 + n + 5, 265 + n), fill=PUTIH); c.paste(lg, (x0, 260), m)
+    tengah('MAWAR SHARON', 404, font('bold', 52), PUTIH)
+    tengah('Toko Bunga Lamongan · sejak 2013', 468, font('semi', 30), (245, 225, 228))
 
-    # foto papan + teks, ditaruh di tengah area aman
-    TEKS = 315
-    ph = im.copy(); ph.thumbnail((940, 900), Image.LANCZOS)
-    pad = 12
-    grup = ph.height + 2 * pad + 44 + TEKS
-    top = 380 + max(0, (1660 - 380 - grup) // 2)
-    x, y = (W - ph.width) // 2, top + pad
-    d.rounded_rectangle((x - pad, y - pad, x + ph.width + pad, y + ph.height + pad), 34, fill=(255, 255, 255))
-    m = Image.new('L', ph.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, ph.width - 1, ph.height - 1), 24, fill=255)
-    c.paste(ph, (x, y), m)
+    ph = im.copy(); ph.thumbnail((940, 640), Image.LANCZOS)
+    x, top, pad = (W - ph.width) // 2, 560, 10
+    d.rounded_rectangle((x - pad, top - pad, x + ph.width + pad, top + ph.height + pad), 32, fill=PUTIH)
+    m = Image.new('L', ph.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, ph.width - 1, ph.height - 1), 22, fill=255)
+    c.paste(ph, (x, top), m)
 
-    acara = u['name'].split(' /')[0]
-    yb = y + ph.height + pad + 44
-    tengah(judul(u), yb, pas(judul(u), 'bold', 58, 980))
-    tengah(f['cap'], yb + 78, pas(f['cap'], 'semi', 34, 980), (245, 225, 228))
+    y = top + ph.height + 50
+    tag = judul(u).upper()
+    tengah(tag, y, pas(tag, 'bold', 46, 980), EMAS)
+    tengah(f['cap'], y + 70, pas(f['cap'], 'semi', 38, 980), PUTIH)
     harga = rp(f['price']) if f.get('price') else 'Tanya harga lewat WA'
-    tengah(harga, yb + 132, font('bold', 52), (255, 214, 102))
+    tengah(harga, y + 132, font('bold', 70 if f.get('price') else 54), EMAS)
     t = f'Pesan lewat WA {WA}'; fw = font('bold', 42); tw = d.textlength(t, font=fw)
-    bx0, by0 = (W - tw) / 2 - 48, yb + 219
-    d.rounded_rectangle((bx0, by0, bx0 + tw + 96, by0 + 96), 48, fill=MERAH)
-    d.text((bx0 + 48, by0 + 22), t, font=fw, fill=(255, 255, 255))
+    bx0, by0 = (W - tw) / 2 - 50, min(y + 250, 1550)
+    d.rounded_rectangle((bx0, by0, bx0 + tw + 100, by0 + 100), 50, fill=PUTIH)
+    d.text((bx0 + 50, by0 + 24), t, font=fw, fill=MERAH)
 
     os.makedirs(os.path.join(SOS, 'story'), exist_ok=True)
     nama = os.path.splitext(src)[0] + '.jpg'

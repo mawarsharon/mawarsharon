@@ -1,11 +1,11 @@
 {
- "waktu": "22-12-2026 08:30",
+ "waktu": "22-12-2026 15:00",
  "ok": false,
  "terposting": [
-  "wisuda-14.jpg"
+  "semua-acara-2.jpg"
  ],
  "gagal": [
-  "wisuda-14.jpg: IG Application request limit reached"
+  "semua-acara-2.jpg: IG Application request limit reached"
  ],
- "pesan": "1 foto terposting, 1 juga masuk story. Ada masalah: wisuda-14.jpg: IG Application request limit reached"
+ "pesan": "1 foto terposting, 1 juga masuk story. Ada masalah: semua-acara-2.jpg: IG Application request limit reached"
 }

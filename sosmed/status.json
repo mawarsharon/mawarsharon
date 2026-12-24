@@ -1,13 +1,13 @@
 {
- "waktu": "24-12-2026 12:42",
+ "waktu": "24-12-2026 18:45",
  "ok": false,
  "terposting": [
-  "syukuran-7.jpg",
-  "syukuran-8.jpg"
+  "semua-acara-3.jpg",
+  "semua-acara-4.jpg"
  ],
  "gagal": [
-  "syukuran-7.jpg: IG Application request limit reached",
-  "syukuran-8.jpg: IG Application request limit reached"
+  "semua-acara-3.jpg: IG Application request limit reached",
+  "semua-acara-4.jpg: IG Application request limit reached"
  ],
- "pesan": "2 foto terposting, 2 juga masuk story. Ada masalah: syukuran-7.jpg: IG Application request limit reached; syukuran-8.jpg: IG Application request limit reached"
+ "pesan": "2 foto terposting, 2 juga masuk story. Ada masalah: semua-acara-3.jpg: IG Application request limit reached; semua-acara-4.jpg: IG Application request limit reached"
 }

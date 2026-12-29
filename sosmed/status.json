@@ -1,13 +1,15 @@
 {
- "waktu": "29-12-2026 11:40",
+ "waktu": "29-12-2026 11:42",
  "ok": false,
  "terposting": [
   "wisuda-18.jpg",
-  "semua-acara-9.jpg"
+  "semua-acara-9.jpg",
+  "semua-acara-10.jpg"
  ],
  "gagal": [
   "wisuda-18.jpg: IG Application request limit reached",
-  "semua-acara-9.jpg: IG Application request limit reached"
+  "semua-acara-9.jpg: IG Application request limit reached",
+  "semua-acara-10.jpg: IG Application request limit reached"
  ],
- "pesan": "2 foto terposting, 2 juga masuk story. Ada masalah: wisuda-18.jpg: IG Application request limit reached; semua-acara-9.jpg: IG Application request limit reached"
+ "pesan": "3 foto terposting, 3 juga masuk story. Ada masalah: wisuda-18.jpg: IG Application request limit reached; semua-acara-9.jpg: IG Application request limit reached; semua-acara-10.jpg: IG Application request limit reached"
 }

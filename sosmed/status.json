@@ -1,11 +1,11 @@
 {
- "waktu": "30-12-2026 09:28",
+ "waktu": "31-12-2026 20:08",
  "ok": false,
  "terposting": [
-  "grand-opening-selama-6.jpg"
+  "semua-acara-11.jpg"
  ],
  "gagal": [
-  "grand-opening-selama-6.jpg: IG An unexpected error has occurred. Please retry your request later."
+  "semua-acara-11.jpg: IG Application request limit reached"
  ],
- "pesan": "1 foto terposting, 1 juga masuk story. Ada masalah: grand-opening-selama-6.jpg: IG An unexpected error has occurred. Please retry your request later."
+ "pesan": "1 foto terposting, 1 juga masuk story. Ada masalah: semua-acara-11.jpg: IG Application request limit reached"
 }
